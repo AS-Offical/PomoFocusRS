@@ -9,12 +9,12 @@ component Mode inherits Rectangle {
     in property <string> text;
     in property <bool> active;
     in property <color> ink;
-    in property <color> soft;
+    in property <color> pill;
     in property <color> muted;
-    background: active ? soft : transparent;
-    border-radius: 7px;
+    background: active ? pill : transparent;
+    border-radius: 99px;
     width: label.preferred-width + 24px;
-    height: 32px;
+    height: 33px;
     label := Text { text: root.text; color: active ? ink : muted; font-family: "DM Sans"; font-size: 13px; font-weight: 600; }
 }
 
@@ -35,80 +35,98 @@ export component MainWindow inherits Window {
     in property <float> progress: 0.35;
     in property <string> clock: "25:00";
     in property <bool> running: false;
-    preferred-width: 640px;
-    preferred-height: 760px;
+    preferred-width: 900px;
+    preferred-height: 820px;
     min-width: 380px;
     min-height: 560px;
     title: "PomoFocus";
     default-font-family: "DM Sans";
 
-    property <color> bg0: dark ? #3b1e1a : #c45e4d;
-    property <color> bg1: dark ? #2a1613 : #a84336;
-    property <color> bg2: dark ? #1d0f0d : #92392f;
-    property <color> accent: dark ? #b84f40 : #b84f40;
-    property <color> paper: dark ? #2b2320 : #fffbf6;
-    property <color> ink: dark ? #f1e6df : #3b2f2a;
-    property <color> soft: dark ? #3a2f2a : #f6ece4;
-    property <color> muted: #a08c82;
+    property <color> bg0: dim ? #0c0a09 : dark ? #3b1e1a : #c45e4d;
+    property <color> bg1: dim ? #0a0807 : dark ? #2a1613 : #a84336;
+    property <color> bg2: dim ? #080706 : dark ? #1d0f0d : #92392f;
+    property <color> accent: #b84f40;
+    property <color> paper: dim ? #181513 : dark ? #2b2320 : #fffbf6;
+    property <color> ink: dim ? #e9dfd8 : dark ? #f1e6df : #3b2f2a;
+    property <color> soft: dim ? #241f1c : dark ? #3a2f2a : #f6ece4;
+    property <color> track: dim ? #302a26 : dark ? #4a3d37 : #eddfd5;
+    property <color> muted: dim ? #8d7e75 : #a08c82;
+    // Gradient centred at 50% / 7% of the window (CSS: radial-gradient(ellipse at 50% 7%, ...)).
+    property <length> gr: root.height * 1.1 + root.width * 0.3;
 
     Rectangle {
+        x: root.width / 2 - gr; y: root.height * 0.07 - gr; width: gr * 2; height: gr * 2;
         background: @radial-gradient(circle, root.bg0 0%, root.bg1 50%, root.bg2 100%);
+        animate background { duration: 350ms; }
     }
-    Rectangle { background: dim ? #211d1a88 : transparent; animate background { duration: 350ms; } }
 
-    VerticalLayout {
-        padding: 22px;
-        alignment: start;
-        HorizontalLayout {
-            height: 44px;
-            Text { text: "pomofocus"; color: white; font-family: "Fraunces"; font-size: 21px; font-weight: 700; vertical-alignment: center; }
-            Rectangle {}
-            HorizontalLayout { spacing: 8px; NavPill { text: "Report"; } NavPill { text: "Settings"; } }
+    // Content column, 640 max, centred, scrolls in the real app.
+    Rectangle {
+        width: min(root.width, 640px); x: (root.width - self.width) / 2; y: 0; height: root.height;
+        Rectangle {
+            x: 20px; y: 22px; width: parent.width - 40px; height: 40px;
+            Text { text: "pomofocus"; color: white; font-family: "Fraunces"; font-size: 21px; font-weight: 700; vertical-alignment: center; x: 36px; }
+            Rectangle { x: 0; y: 9px; width: 22px; height: 22px; border-radius: 11px; background: #ffd9c9; }
+            HorizontalLayout { alignment: end; spacing: 8px; NavPill { text: "Report"; } NavPill { text: "Settings"; } }
         }
-        Rectangle { height: 39px; }
-        HorizontalLayout {
-            alignment: center;
-            card := Rectangle {
-                width: min(root.width - 44px, 490px);
-                height: 372px;
-                background: root.paper;
-                border-radius: 22px;
-                clip: true;
-                drop-shadow-blur: 55px;
-                drop-shadow-color: #61231c55;
-                drop-shadow-offset-y: 18px;
-                Rectangle { y: 0; height: 4px; background: root.soft; }
-                Rectangle { y: 0; height: 4px; width: parent.width * root.progress; background: root.accent; animate width { duration: 600ms; easing: cubic-bezier(0.3, 0.7, 0.2, 1); } }
-                VerticalLayout {
-                    padding-top: 27px; padding-left: 40px; padding-right: 40px; padding-bottom: 30px;
-                    alignment: start;
-                    HorizontalLayout {
-                        alignment: center; spacing: 8px;
-                        Mode { text: "Pomodoro"; active: true; ink: root.ink; soft: root.soft; muted: root.muted; }
-                        Mode { text: "Short Break"; active: false; ink: root.ink; soft: root.soft; muted: root.muted; }
-                        Mode { text: "Long Break"; active: false; ink: root.ink; soft: root.soft; muted: root.muted; }
-                    }
-                    Rectangle { height: 24px; }
-                    Text {
-                        text: root.clock; horizontal-alignment: center; color: root.ink;
-                        font-family: "DM Mono"; font-weight: 500; font-size: 110px; letter-spacing: -8px;
-                    }
-                    Text { text: root.running ? "Focusing on your work" : "Ready when you are"; horizontal-alignment: center; color: root.muted; font-size: 13px; }
-                    Rectangle { height: 19px; }
-                    HorizontalLayout {
-                        alignment: center; spacing: 10px;
-                        Rectangle { width: 44px; height: 44px; border-radius: 22px; background: root.soft; }
-                        Rectangle {
-                            width: 190px; height: 46px; border-radius: 8px; background: root.accent;
-                            Rectangle { y: parent.height - 4px; height: 4px; background: #84382e; }
-                            Text { text: root.running ? "PAUSE" : "START"; color: white; font-weight: 700; font-size: 15px; }
-                        }
-                        Rectangle { width: 44px; height: 44px; border-radius: 22px; background: root.soft; }
-                    }
-                    Rectangle { height: 14px; }
-                    Text { text: "#1  ·  time to focus"; horizontal-alignment: center; color: root.muted; font-size: 13px; }
+
+        card := Rectangle {
+            y: 70px;
+            width: min(root.width - 40px, 490px); x: (parent.width - self.width) / 2;
+            height: 541px;
+            background: root.paper;
+            border-radius: 32px;
+            drop-shadow-blur: 70px;
+            drop-shadow-color: #000000aa;
+            drop-shadow-offset-y: 30px;
+            animate background { duration: 400ms; }
+
+            // mode tabs: pill container 320x41
+            Rectangle {
+                y: 24px; width: 320px; height: 41px; x: (parent.width - self.width) / 2;
+                background: root.soft; border-radius: 99px;
+                HorizontalLayout {
+                    alignment: center; spacing: 0px; padding: 4px;
+                    Mode { text: "Pomodoro"; active: true; ink: root.dim ? #181513 : root.ink; pill: root.dim ? #e9dfd8 : #ffffff; muted: root.muted; }
+                    Mode { text: "Short Break"; active: false; ink: root.ink; pill: root.soft; muted: root.muted; }
+                    Mode { text: "Long Break"; active: false; ink: root.ink; pill: root.soft; muted: root.muted; }
                 }
             }
+
+            // dial: 300x300 ring
+            dial := Rectangle {
+                y: 90px; width: 300px; height: 300px; x: (parent.width - self.width) / 2;
+                Path {
+                    width: 300px; height: 300px; viewbox-width: 300; viewbox-height: 300;
+                    stroke: root.track; stroke-width: 5px;
+                    MoveTo { x: 150; y: 14; }
+                    ArcTo { x: 150; y: 286; radius-x: 136; radius-y: 136; sweep: true; }
+                    ArcTo { x: 150; y: 14; radius-x: 136; radius-y: 136; sweep: true; }
+                }
+                Path {
+                    width: 300px; height: 300px; viewbox-width: 300; viewbox-height: 300;
+                    stroke: root.accent; stroke-width: 5px; stroke-line-cap: round;
+                    property <float> p: Math.min(Math.max(root.progress, 0.001), 0.999);
+                    property <angle> a: p * 360deg;
+                    MoveTo { x: 150; y: 14; }
+                    ArcTo { x: 150 + 136 * Math.sin(a); y: 150 - 136 * Math.cos(a); radius-x: 136; radius-y: 136; sweep: true; large-arc: p > 0.5; }
+                }
+                Text { y: 112px; width: 300px; text: root.clock; horizontal-alignment: center; color: root.ink; font-family: "DM Mono"; font-weight: 500; font-size: 74px; letter-spacing: -3px; }
+                Text { y: 190px; width: 300px; text: root.running ? "Focusing on your work" : "Ready when you are"; horizontal-alignment: center; color: root.muted; font-size: 12.5px; }
+            }
+
+            // actions
+            Rectangle {
+                y: 410px; height: 62px; width: 320px; x: (parent.width - self.width) / 2;
+                Rectangle { x: 0; y: 5px; width: 46px; height: 46px; border-radius: 23px; background: root.soft; }
+                Rectangle { x: 274px; y: 5px; width: 46px; height: 46px; border-radius: 23px; background: root.soft; }
+                Rectangle { x: 72px; y: 5px + 5px; width: 176px; height: 56px; border-radius: 28px; background: dim ? #4a2520 : #84382e; }
+                Rectangle {
+                    x: 72px; y: 5px; width: 176px; height: 56px; border-radius: 28px; background: root.dim ? root.soft : root.accent;
+                    Text { text: root.running ? "PAUSE" : "START"; color: root.dim ? root.ink : white; font-weight: 700; font-size: 14px; letter-spacing: 2.24px; }
+                }
+            }
+            Text { y: 497px; width: parent.width; text: "#1  ·  time to focus"; horizontal-alignment: center; color: root.muted; font-size: 12px; }
         }
     }
 }

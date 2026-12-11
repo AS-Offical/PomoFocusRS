@@ -29,7 +29,7 @@ fn shot(name: &str, w: u32, h: u32, f: impl Fn(&MainWindow)) {
 fn main() {
     let out = std::env::args().nth(1).unwrap_or_else(|| ".".into());
     let variant = std::env::args().nth(2).unwrap_or_else(|| "light".into());
-    let (w, h) = (640, 760);
+    let (w, h) = (900, 820);
     shot(&format!("{out}/slint-{variant}.png"), w, h, |u| match variant.as_str() {
         "dark" => u.set_dark(true),
         "dim" => { u.set_dim(true); u.set_running(true); u.set_clock("24:12".into()); }
