@@ -197,8 +197,12 @@ Windows NSIS + portable x64 · macOS dmg x64 + arm64 · Linux AppImage, deb, rpm
 
 ## Reference quirks (need a decision)
 
-These are places where the reference's behaviour looks unintentional. **Default for each is "port exactly" unless you say
-otherwise**, except Q1, Q2 and Q6, which are plainly broken and which I recommend fixing.
+**Decisions (owner, 2026-12-11): fix the bugs; verification on Windows/macOS is delegated to the CI runners; for Q10
+"do what's best".** Resulting plan, one row per quirk below: Q1, Q2, Q3, Q4, Q5, Q6, Q8, Q9, Q11 are **fixed as proposed**;
+Q10 is **dropped** (no page zoom and no UI-scale setting: native toolkits follow the OS scale factor, and a second scale
+knob adds complexity for no clear user benefit; revisit only if an accessibility need appears); Q12 **bar only**; Q7 is
+**kept** (it is not a defect: skipping never counts as a completed session, so it can never trigger a long break); Q13 is
+not applicable. Each fix gets a unit test and a line in the changelog so the deviation from the reference is traceable.
 
 | # | What the reference does | Proposal |
 | --- | --- | --- |
