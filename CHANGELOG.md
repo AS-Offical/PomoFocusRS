@@ -1,0 +1,14 @@
+# Changelog
+
+Deviations from the original PomoFocus are listed here so they can be traced to the quirk table in
+`docs/PORTING-NOTES.md`.
+
+## Unreleased
+
+- Core: timestamp-based timer, modes, pause, resume, reset, skip, auto-start, session accounting, long-break cycle,
+  settings with defaults and clamping, tolerant JSON loading. No UI yet.
+- Q9 fixed: focus, short and long durations are clamped to 180, 60 and 90 minutes.
+- Q11 fixed: a session that ended while the app was closed is still credited. If it ended more than five minutes ago, no
+  alarm or notification is produced.
+- Q7 kept: skipping a focus session always leads to a short break and is never credited.
+- Changing a duration only updates an idle timer when that mode's own length changed (the original reset any idle timer).

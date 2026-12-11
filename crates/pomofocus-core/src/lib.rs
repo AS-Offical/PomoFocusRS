@@ -1,5 +1,13 @@
 //! Pure logic for PomoFocus. No UI, no OS, no I/O dependencies.
 #![forbid(unsafe_code)]
+#![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
+
+pub mod lossy;
+pub mod settings;
+pub mod timer;
+
+pub use settings::{Appearance, Settings};
+pub use timer::{Mode, Outcome, Record, TimerState, STALE_ALARM_MS};
 
 /// Human-readable application name.
 pub const APP_NAME: &str = "PomoFocus";

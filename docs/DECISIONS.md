@@ -18,7 +18,13 @@ pill tabs, press-edge button, letter-spacing, animated colours and an offset rad
 the software renderer showed faint vertical banding in the gradient; cold release build 4.5 min on 1 CPU; 16 MB binary.
 The prototype is not part of the workspace and will be deleted before `v0.1.0`.
 
-## D2 (**open**): toolkit, iced vs egui/eframe
+## D2: toolkit, egui/eframe 0.38
 
-Candidates are both permissive (iced MIT; egui/eframe MIT OR Apache-2.0, to be confirmed from each crate's manifest).
-Comparison criteria as in the brief; results are filled in below once both prototypes are measured.
+**Decided by the owner.** Slint was rejected on licence grounds (see D1), and iced was never prototyped.
+
+Evidence for egui/eframe: the prototype builds and runs, the release binary is about 8 to 10 MB, AccessKit support is
+built in, and the crates are licensed MIT OR Apache-2.0. The whole dependency stack stays permissive.
+
+Toolkit-dependent items from `PORTING-NOTES.md` (gradient and image fades, tabular figures, date picker, IME, fractional
+scaling) are checked when the screen that needs them is built. Anything egui cannot do is reported as a trade-off
+before it is dropped.
