@@ -182,36 +182,4 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {
             icon(ui, c, name, Color32::WHITE);
         }
     }
-    text(
-        ui,
-        pos2(mid, y + 72.0),
-        "A clear list makes room for good work.",
-        font("brand", 15.0),
-        Color32::WHITE,
-        0.0,
-    );
-    let add = Rect::from_center_size(pos2(mid, y + 128.0), vec2(half * 2.0, 62.0));
-    let corners = [
-        add.left_top(),
-        add.right_top(),
-        add.right_bottom(),
-        add.left_bottom(),
-        add.left_top(),
-    ];
-    ui.painter()
-        .rect_filled(add, 20.0, Color32::from_white_alpha(16));
-    ui.painter().extend(Shape::dashed_line(
-        &corners,
-        Stroke::new(1.0, LINE),
-        6.0,
-        5.0,
-    ));
-    text(
-        ui,
-        add.center(),
-        "+ Add task",
-        font("bold", 14.0),
-        Color32::WHITE,
-        0.0,
-    );
 }

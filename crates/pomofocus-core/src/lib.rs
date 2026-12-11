@@ -4,6 +4,7 @@
 
 pub mod lossy;
 pub mod settings;
+pub mod tasks;
 pub mod timer;
 
 pub use settings::{Appearance, Settings};

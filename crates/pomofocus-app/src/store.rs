@@ -1,6 +1,6 @@
 //! Saves settings and timer state as JSON in the per-user data folder.
 
-use pomofocus_core::{Settings, TimerState};
+use pomofocus_core::{lossy::from_json_lossy, tasks::TaskList, Settings, TimerState};
 use std::{env, fs, io, path::PathBuf};
 
 fn dir() -> Option<PathBuf> {
@@ -15,7 +15,7 @@ fn dir() -> Option<PathBuf> {
     base.map(|b| b.join("pomofocus"))
 }
 
-pub fn load() -> (Settings, TimerState) {
+pub fn load() -> (Settings, TimerState, TaskList) {
     let read = |name| dir().and_then(|d| fs::read_to_string(d.join(name)).ok());
     let settings =
         read("settings.json").map_or_else(Settings::default, |s| Settings::from_json_lossy(&s));
@@ -23,14 +23,17 @@ pub fn load() -> (Settings, TimerState) {
         || TimerState::new(&settings),
         |s| TimerState::from_json_lossy(&s, &settings),
     );
-    (settings, timer)
+    let tasks = read("tasks.json").map_or_else(TaskList::default, |s| from_json_lossy(&s));
+    (settings, timer, tasks)
 }
 
 /// Writes to a temporary file first, then renames it over the old one.
-pub fn save(settings: &Settings, timer: &TimerState) -> io::Result<()> {
+pub fn save(settings: &Settings, timer: &TimerState, tasks: &TaskList) -> io::Result<()> {
     let dir = dir().ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
     fs::create_dir_all(&dir)?;
+    let tasks = serde_json::to_string(tasks)?;
     for (name, body) in [
+        ("tasks.json", tasks),
         ("settings.json", settings.to_json()),
         ("timer.json", timer.to_json()),
     ] {

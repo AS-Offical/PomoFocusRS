@@ -19,3 +19,6 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 - Header and task area drawn to match the original. Their buttons do nothing yet.
 - Settings and timer state are saved between launches.
 - Fixed Q14: the active tab is readable in dim mode.
+- Tasks: add, edit, delete, complete and select, saved between launches.
+- Fixed Q1: Clear completed removes finished tasks.
+- Fixed Q3: tag and due date are shown in the list.

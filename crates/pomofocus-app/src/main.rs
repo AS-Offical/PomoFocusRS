@@ -3,6 +3,7 @@
 
 mod chrome;
 mod store;
+mod tasks_ui;
 
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontFamily, FontId, Rect, Stroke, Ui};
 use pomofocus_core::{timer::format_clock, Appearance, Mode, Settings, TimerState};
@@ -121,12 +122,14 @@ struct App {
     settings: Settings,
     timer: TimerState,
     dirty: bool,
+    tasks: pomofocus_core::tasks::TaskList,
+    draft: Option<pomofocus_core::tasks::Task>,
 }
 
 impl App {
     fn card(&mut self, ui: &mut Ui, p: &Palette, now: i64) {
         let width = ui.available_width();
-        let (area, _) = ui.allocate_exact_size(vec2(width, 850.0), egui::Sense::hover());
+        let (area, _) = ui.allocate_exact_size(vec2(width, 730.0), egui::Sense::hover());
         let mid = area.center().x;
         chrome::background(ui, p.page);
         chrome::header(ui, mid, area.top() + 42.0, width);
@@ -182,7 +185,7 @@ impl App {
         text(
             ui,
             c + vec2(0.0, 40.0),
-            &self.timer.meta_line(""),
+            &self.timer.meta_line(self.tasks.active_title()),
             font("regular", 12.5),
             p.muted,
             0.0,
@@ -241,7 +244,11 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let now = chrono::Utc::now().timestamp_millis();
         let day = chrono::Local::now().format("%Y-%m-%d").to_string();
-        if self.timer.tick(now, &day, "", &self.settings).is_some() {
+        let title = self.tasks.active_title().to_owned();
+        if let Some(done) = self.timer.tick(now, &day, &title, &self.settings) {
+            if done.focus_credited {
+                self.tasks.credit(self.settings.auto_check);
+            }
             self.dirty = true;
         }
         let dark = match self.settings.appearance {
@@ -257,14 +264,28 @@ impl eframe::App for App {
         egui::CentralPanel::default().frame(frame).show(ui, |ui| {
             egui::ScrollArea::vertical()
                 .auto_shrink(false)
-                .show(ui, |ui| self.card(ui, &p, now));
+                .show(ui, |ui| {
+                    self.card(ui, &p, now);
+                    let width = (ui.available_width() - 20.0).min(520.0);
+                    let side = (ui.available_width() - width) / 2.0;
+                    ui.horizontal(|ui| {
+                        ui.add_space(side);
+                        ui.vertical(|ui| {
+                            ui.set_width(width);
+                            let bottom = self.settings.check_to_bottom;
+                            self.dirty |=
+                                tasks_ui::show(ui, &mut self.tasks, &mut self.draft, bottom);
+                            ui.add_space(30.0);
+                        });
+                    });
+                });
         });
         let title = self.timer.window_title(now);
         ui.ctx()
             .send_viewport_cmd(egui::ViewportCommand::Title(title));
         if self.dirty {
             // A failed save is retried on the next frame.
-            self.dirty = store::save(&self.settings, &self.timer).is_err();
+            self.dirty = store::save(&self.settings, &self.timer, &self.tasks).is_err();
         }
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(250));
@@ -286,11 +307,13 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| {
             install_fonts(&cc.egui_ctx);
-            let (settings, timer) = store::load();
+            let (settings, timer, tasks) = store::load();
             Ok(Box::new(App {
                 settings,
                 timer,
                 dirty: false,
+                tasks,
+                draft: None,
             }))
         }),
     )
