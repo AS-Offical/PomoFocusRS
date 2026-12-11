@@ -65,7 +65,8 @@ jobs:
     steps:
       - name: Install dependencies
         run: |
-          pacman -Syu --noconfirm git cargo sudo
+          pacman -Syu --noconfirm git cargo sudo libxkbcommon libxkbcommon-x11 wayland \
+            libglvnd libx11 libxcursor libxrandr libxi hicolor-icon-theme
           useradd -m builder
       - uses: actions/checkout@v4
       - name: Build package from the checked-out tag
@@ -82,7 +83,7 @@ jobs:
           SUM="$(sha256sum "pomofocus-${VERSION}.tar.gz" | cut -d' ' -f1)"
           sed -i "s|^sha256sums=.*|sha256sums=('${SUM}')|; s|^source=.*|source=(\"\$pkgname-\$pkgver.tar.gz\")|" PKGBUILD
           chown -R builder:builder .
-          sudo -u builder makepkg --syncdeps --noconfirm --cleanbuild
+          sudo -u builder makepkg --noconfirm --cleanbuild
           mkdir -p /tmp/out
           cp ./*.pkg.tar.zst /tmp/out/
           pacman -Qip /tmp/out/*.pkg.tar.zst
