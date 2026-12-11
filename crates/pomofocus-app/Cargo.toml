@@ -1,0 +1,19 @@
+[package]
+name = "pomofocus-app"
+description = "PomoFocus desktop application (egui/eframe)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "pomofocus"
+path = "src/main.rs"
+
+[dependencies]
+pomofocus-core = { path = "../pomofocus-core" }
+eframe = { version = "0.38.0", default-features = false, features = ["glow", "x11", "wayland", "accesskit", "default_fonts"] }

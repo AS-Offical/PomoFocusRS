@@ -1,0 +1,16 @@
+[package]
+name = "proto-egui-timer"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+eframe = { version = "=0.38.0", default-features = false, features = ["glow", "x11", "wayland", "accesskit", "default_fonts"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+opt-level = "s"
