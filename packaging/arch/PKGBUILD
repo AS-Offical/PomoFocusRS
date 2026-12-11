@@ -1,0 +1,48 @@
+# Maintainer: PomoFocusRS contributors
+# Release tarball build. CI replaces SKIP with the real checksum for release assets.
+pkgname=pomofocus
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Pomodoro timer with tasks and focus reports (Rust, egui)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/AS-Offical/PomoFocusRS'
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'libxkbcommon' 'libxkbcommon-x11' 'wayland'
+         'libglvnd' 'libx11' 'libxcursor' 'libxrandr' 'libxi' 'hicolor-icon-theme')
+makedepends=('cargo')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+_srcdir() { echo "$srcdir/PomoFocusRS-$pkgver"; }
+
+prepare() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p pomofocus-app
+}
+
+check() {
+  cd "$(_srcdir)"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$(_srcdir)"
+  install -Dm755 target/release/pomofocus "$pkgdir/usr/bin/pomofocus"
+  install -Dm644 packaging/arch/pomofocus.desktop "$pkgdir/usr/share/applications/pomofocus.desktop"
+  for s in 16 24 32 48 64 128 256 512; do
+    install -Dm644 "packaging/icons/hicolor/${s}x${s}/apps/pomofocus.png" \
+      "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/pomofocus.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 assets/fonts/OFL-*.txt -t "$pkgdir/usr/share/licenses/$pkgname/fonts/"
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PomoFocus
+GenericName=Pomodoro Timer
+Comment=Pomodoro timer with tasks and focus reports
+Exec=pomofocus
+Icon=pomofocus
+Terminal=false
+Categories=Utility;Office;
+Keywords=pomodoro;timer;focus;productivity;tasks;
+StartupWMClass=pomofocus
