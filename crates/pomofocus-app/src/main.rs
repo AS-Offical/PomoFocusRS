@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod chrome;
+mod report_ui;
 mod settings_ui;
 mod store;
 mod tasks_ui;
@@ -130,6 +131,8 @@ struct App {
     timer: TimerState,
     dirty: bool,
     settings_open: bool,
+    report_open: bool,
+    export_note: Option<String>,
     tasks: pomofocus_core::tasks::TaskList,
     draft: Option<pomofocus_core::tasks::Task>,
 }
@@ -140,7 +143,9 @@ impl App {
         let (area, _) = ui.allocate_exact_size(vec2(width, 730.0), egui::Sense::hover());
         let mid = area.center().x;
         chrome::background(ui, p.page);
-        self.settings_open |= chrome::header(ui, mid, area.top() + 42.0, width);
+        let (settings, report) = chrome::header(ui, mid, area.top() + 42.0, width);
+        self.settings_open |= settings;
+        self.report_open |= report;
         chrome::tasks(ui, mid, area.top() + 690.0, width);
         let card = Rect::from_min_size(
             pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
@@ -312,6 +317,34 @@ impl eframe::App for App {
                 self.dirty = true;
             }
         }
+        if self.report_open {
+            let done = self.tasks.items.iter().filter(|t| t.done).count();
+            let action = report_ui::show(
+                ui.ctx(),
+                &self.timer.records,
+                &day,
+                done,
+                &self.settings,
+                self.export_note.as_deref(),
+            );
+            match action {
+                report_ui::Action::None => {}
+                report_ui::Action::Close => {
+                    self.report_open = false;
+                    self.export_note = None;
+                }
+                report_ui::Action::Export => {
+                    self.export_note = Some(match report_ui::export(&self.timer.records) {
+                        Ok(path) => format!("Saved to {}", path.display()),
+                        Err(e) => format!("Could not save the file: {e}"),
+                    });
+                }
+                report_ui::Action::Clear => {
+                    self.timer.records.clear();
+                    self.dirty = true;
+                }
+            }
+        }
         let title = self.timer.window_title(now);
         ui.ctx()
             .send_viewport_cmd(egui::ViewportCommand::Title(title));
@@ -345,6 +378,8 @@ fn main() -> eframe::Result {
                 timer,
                 dirty: false,
                 settings_open: false,
+                report_open: false,
+                export_note: None,
                 tasks,
                 draft: None,
             }))

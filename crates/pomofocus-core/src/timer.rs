@@ -26,6 +26,15 @@ pub enum Mode {
 impl Mode {
     pub const ALL: [Mode; 3] = [Mode::Focus, Mode::Short, Mode::Long];
 
+    /// Stable id, as stored in the history and written to CSV.
+    pub fn id(self) -> &'static str {
+        match self {
+            Mode::Focus => "focus",
+            Mode::Short => "short",
+            Mode::Long => "long",
+        }
+    }
+
     /// Tab label.
     pub fn label(self) -> &'static str {
         match self {

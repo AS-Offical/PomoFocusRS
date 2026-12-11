@@ -110,7 +110,8 @@ fn pill(ui: &Ui, c: Pos2, width: f32) {
         .rect(r, 20.0, FILL, Stroke::new(1.0, LINE), StrokeKind::Inside);
 }
 
-pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> bool {
+/// Returns (settings clicked, report clicked).
+pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> (bool, bool) {
     let half = (width - 20.0).min(600.0) / 2.0;
     let (left, right) = (mid - half, mid + half);
     ui.painter().circle_filled(
@@ -127,7 +128,7 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> bool {
         -0.5,
     );
     let wide = width >= 600.0;
-    let mut open_settings = false;
+    let (mut open_settings, mut open_report) = (false, false);
     let mut x = right;
     // Q5: no hard-coded initial in the avatar circle.
     for (name, label, w) in [
@@ -140,13 +141,22 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> bool {
         let w = if wide { w } else { 40.0 };
         let c = pos2(x - w / 2.0, y);
         pill(ui, c, w);
-        if name == "settings" {
+        if name == "settings" || name == "report" {
             let r = Rect::from_center_size(c, vec2(w, 40.0));
             let hit = ui.interact(r, ui.scope_id().with(name), eframe::egui::Sense::click());
+            let title = if name == "settings" {
+                "Settings"
+            } else {
+                "Report"
+            };
             hit.widget_info(|| {
-                eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, "Settings")
+                eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, title)
             });
-            open_settings = hit.clicked();
+            if name == "settings" {
+                open_settings = hit.clicked();
+            } else {
+                open_report = hit.clicked();
+            }
         }
         if name == "avatar" {
             ui.painter()
@@ -166,7 +176,7 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> bool {
         }
         x -= w + 8.0;
     }
-    open_settings
+    (open_settings, open_report)
 }
 
 pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {

@@ -3,6 +3,7 @@
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
 pub mod lossy;
+pub mod report;
 pub mod settings;
 pub mod tasks;
 pub mod timer;
