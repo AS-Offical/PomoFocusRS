@@ -16,5 +16,6 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.
+- Header and task area drawn to match the original. Their buttons do nothing yet.
 - Settings and timer state are saved between launches.
 - Fixed Q14: the active tab is readable in dim mode.

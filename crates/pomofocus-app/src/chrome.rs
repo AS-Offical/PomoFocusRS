@@ -1,0 +1,217 @@
+//! Page background, header and tasks area. The header and task controls are
+//! drawn to match the original but do nothing yet.
+
+use super::{font, text};
+use eframe::egui::{epaint::Mesh, pos2, vec2, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, Ui};
+
+const FILL: Color32 = Color32::from_rgba_premultiplied(31, 31, 31, 31);
+const LINE: Color32 = Color32::from_rgba_premultiplied(56, 56, 56, 56);
+
+/// Radial highlight centred at 50% / 7% of the window.
+pub fn background(ui: &Ui, page: Color32) {
+    let screen = ui.ctx().content_rect();
+    let centre = pos2(screen.center().x, screen.top() + screen.height() * 0.07);
+    let mut mesh = Mesh::default();
+    mesh.colored_vertex(centre, page.lerp_to_gamma(Color32::WHITE, 0.16));
+    for i in 0..=48u32 {
+        let a = std::f32::consts::TAU * i as f32 / 48.0;
+        mesh.colored_vertex(
+            centre + screen.height() * 0.55 * vec2(a.cos(), a.sin()),
+            page,
+        );
+        if i > 0 {
+            mesh.add_triangle(0, i, i + 1);
+        }
+    }
+    ui.painter().add(Shape::mesh(mesh));
+}
+
+/// Own line drawings, so no third-party icon licence is involved.
+pub fn icon(ui: &Ui, c: Pos2, name: &str, color: Color32) {
+    let strokes: &[&[(f32, f32)]] = match name {
+        "reset" => &[
+            &[
+                (-5., -4.),
+                (0., -7.),
+                (6., -3.),
+                (6., 4.),
+                (0., 7.),
+                (-6., 4.),
+                (-6., 0.),
+            ],
+            &[(-6., -8.), (-5., -3.), (0., -3.)],
+        ],
+        "skip" => &[
+            &[(-5., -6.), (4., 0.), (-5., 6.), (-5., -6.)],
+            &[(6., -6.), (6., 6.)],
+        ],
+        "report" => &[
+            &[(-7., -7.), (-7., 7.), (7., 7.)],
+            &[(-3., 3.), (-3., -1.)],
+            &[(1., 3.), (1., -6.)],
+            &[(5., 3.), (5., -3.)],
+        ],
+        "settings" => &[
+            &[(-7., -5.), (7., -5.)],
+            &[(-7., 0.), (7., 0.)],
+            &[(-7., 5.), (7., 5.)],
+            &[(2., -7.), (2., -3.)],
+            &[(-3., -2.), (-3., 2.)],
+            &[(3., 3.), (3., 7.)],
+        ],
+        "image" => &[
+            &[(-7., -7.), (7., -7.), (7., 7.), (-7., 7.), (-7., -7.)],
+            &[(-5., 7.), (2., 0.), (7., 5.)],
+        ],
+        "sound" => &[
+            &[
+                (-8., -3.),
+                (-4., -3.),
+                (0., -7.),
+                (0., 7.),
+                (-4., 3.),
+                (-8., 3.),
+                (-8., -3.),
+            ],
+            &[(4., -3.), (5., 0.), (4., 3.)],
+        ],
+        "grid" => &[
+            &[(-7., -7.), (-2., -7.), (-2., -2.), (-7., -2.), (-7., -7.)],
+            &[(2., -7.), (7., -7.), (7., -2.), (2., -2.), (2., -7.)],
+            &[(-7., 2.), (-2., 2.), (-2., 7.), (-7., 7.), (-7., 2.)],
+            &[(2., 2.), (7., 2.), (7., 7.), (2., 7.), (2., 2.)],
+        ],
+        "templates" => &[
+            &[(-7., -7.), (7., -7.), (7., -2.), (-7., -2.), (-7., -7.)],
+            &[(-7., 2.), (-2., 2.), (-2., 7.), (-7., 7.), (-7., 2.)],
+            &[(2., 2.), (7., 2.), (7., 7.), (2., 7.), (2., 2.)],
+        ],
+        "sort" => &[
+            &[(-4., 7.), (-4., -7.), (-7., -4.)],
+            &[(4., -7.), (4., 7.), (7., 4.)],
+        ],
+        "more" => &[
+            &[(-6., 0.), (-4., 0.)],
+            &[(-1., 0.), (1., 0.)],
+            &[(4., 0.), (6., 0.)],
+        ],
+        _ => &[],
+    };
+    for line in strokes {
+        let points = line.iter().map(|&(x, y)| c + vec2(x, y)).collect();
+        ui.painter()
+            .add(Shape::line(points, Stroke::new(1.6, color)));
+    }
+}
+
+fn pill(ui: &Ui, c: Pos2, width: f32) {
+    let r = Rect::from_center_size(c, vec2(width, 40.0));
+    ui.painter()
+        .rect(r, 20.0, FILL, Stroke::new(1.0, LINE), StrokeKind::Inside);
+}
+
+pub fn header(ui: &Ui, mid: f32, y: f32, width: f32) {
+    let half = (width - 20.0).min(600.0) / 2.0;
+    let (left, right) = (mid - half, mid + half);
+    ui.painter().circle_filled(
+        pos2(left + 11.0, y),
+        12.0,
+        Color32::from_rgb(0xff, 0xd9, 0xcc),
+    );
+    text(
+        ui,
+        pos2(left + 84.0, y + 1.0),
+        "pomofocus",
+        font("brand", 21.0),
+        Color32::WHITE,
+        -0.5,
+    );
+    let wide = width >= 600.0;
+    let mut x = right;
+    // Q5: no hard-coded initial in the avatar circle.
+    for (name, label, w) in [
+        ("sound", "", 40.0),
+        ("avatar", "", 40.0),
+        ("image", "", 40.0),
+        ("settings", "Settings", 110.0),
+        ("report", "Report", 100.0),
+    ] {
+        let w = if wide { w } else { 40.0 };
+        let c = pos2(x - w / 2.0, y);
+        pill(ui, c, w);
+        if name == "avatar" {
+            ui.painter()
+                .circle_filled(c, 19.0, Color32::from_rgb(0xf6, 0xec, 0xe4));
+        } else if w > 40.0 {
+            icon(ui, c - vec2(w / 2.0 - 24.0, 0.0), name, Color32::WHITE);
+            text(
+                ui,
+                c + vec2(12.0, 0.0),
+                label,
+                font("ui", 13.0),
+                Color32::WHITE,
+                0.0,
+            );
+        } else {
+            icon(ui, c, name, Color32::WHITE);
+        }
+        x -= w + 8.0;
+    }
+}
+
+pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {
+    let half = (width - 20.0).min(520.0) / 2.0;
+    text(
+        ui,
+        pos2(mid - half + 30.0, y),
+        "Tasks",
+        font("brand", 24.0),
+        Color32::WHITE,
+        0.0,
+    );
+    // The Notion logo is a trademark file, so a plain "N" stands in.
+    for (i, name) in ["more", "sort", "templates", "notion", "grid"]
+        .into_iter()
+        .enumerate()
+    {
+        let c = pos2(mid + half - 22.0 - 48.0 * i as f32, y);
+        pill(ui, c, 40.0);
+        if name == "notion" {
+            text(ui, c, "N", font("brand", 18.0), Color32::WHITE, 0.0);
+        } else {
+            icon(ui, c, name, Color32::WHITE);
+        }
+    }
+    text(
+        ui,
+        pos2(mid, y + 72.0),
+        "A clear list makes room for good work.",
+        font("brand", 15.0),
+        Color32::WHITE,
+        0.0,
+    );
+    let add = Rect::from_center_size(pos2(mid, y + 128.0), vec2(half * 2.0, 62.0));
+    let corners = [
+        add.left_top(),
+        add.right_top(),
+        add.right_bottom(),
+        add.left_bottom(),
+        add.left_top(),
+    ];
+    ui.painter()
+        .rect_filled(add, 20.0, Color32::from_white_alpha(16));
+    ui.painter().extend(Shape::dashed_line(
+        &corners,
+        Stroke::new(1.0, LINE),
+        6.0,
+        5.0,
+    ));
+    text(
+        ui,
+        add.center(),
+        "+ Add task",
+        font("bold", 14.0),
+        Color32::WHITE,
+        0.0,
+    );
+}

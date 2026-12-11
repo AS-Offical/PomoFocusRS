@@ -1,6 +1,7 @@
 //! PomoFocus desktop application: timer screen.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod chrome;
 mod store;
 
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontFamily, FontId, Rect, Stroke, Ui};
@@ -75,6 +76,7 @@ fn install_fonts(ctx: &egui::Context) {
                 .insert(FontFamily::Name($name.into()), vec![$name.into()]);
         };
     }
+    add!("regular", "DMSans-Regular.ttf");
     add!("ui", "DMSans-SemiBold.ttf");
     add!("bold", "DMSans-Bold.ttf");
     add!("clock", "DMMono-Medium.ttf");
@@ -124,20 +126,14 @@ struct App {
 impl App {
     fn card(&mut self, ui: &mut Ui, p: &Palette, now: i64) {
         let width = ui.available_width();
-        let (area, _) = ui.allocate_exact_size(vec2(width, 600.0), egui::Sense::hover());
+        let (area, _) = ui.allocate_exact_size(vec2(width, 850.0), egui::Sense::hover());
         let mid = area.center().x;
-        let brand = pos2(mid, area.top() + 34.0);
-        text(
-            ui,
-            brand,
-            "PomoFocus",
-            font("brand", 21.0),
-            Color32::WHITE,
-            -0.5,
-        );
+        chrome::background(ui, p.page);
+        chrome::header(ui, mid, area.top() + 42.0, width);
+        chrome::tasks(ui, mid, area.top() + 690.0, width);
         let card = Rect::from_min_size(
-            pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 72.0),
-            vec2((width - 20.0).min(490.0), 510.0),
+            pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
+            vec2((width - 20.0).min(490.0), 541.0),
         );
         ui.painter().rect_filled(card, 32.0, p.paper);
         let top = card.top();
@@ -158,7 +154,7 @@ impl App {
             text(ui, tab.center(), mode.label(), font("ui", 13.0), color, 0.0);
         }
 
-        let c = pos2(mid, top + 230.0);
+        let c = pos2(mid, top + 241.0);
         ui.painter()
             .circle_stroke(c, 136.0, Stroke::new(5.0, p.soft));
         let progress = self.timer.progress(now, &self.settings);
@@ -175,17 +171,24 @@ impl App {
             ui.painter().line(points, Stroke::new(5.0, ACCENT));
         }
         let clock = format_clock(self.timer.remaining(now));
-        text(ui, c, &clock, font("clock", 74.0), p.ink, -3.0);
         text(
             ui,
-            c + vec2(0.0, 58.0),
+            c - vec2(0.0, 13.0),
+            &clock,
+            font("clock", 74.0),
+            p.ink,
+            -3.0,
+        );
+        text(
+            ui,
+            c + vec2(0.0, 40.0),
             &self.timer.meta_line(""),
-            font("ui", 12.5),
+            font("regular", 12.5),
             p.muted,
             0.0,
         );
 
-        let y = top + 420.0;
+        let y = top + 439.0;
         let start = Rect::from_center_size(pos2(mid, y), vec2(176.0, 56.0));
         ui.painter()
             .rect_filled(start.translate(vec2(0.0, 5.0)), 28.0, EDGE);
@@ -209,23 +212,23 @@ impl App {
             2.24,
         );
         for (dx, name, short) in [
-            (-130.0, "Reset timer", "Reset"),
-            (130.0, "Skip to next", "Skip"),
+            (-125.0, "Reset timer", "reset"),
+            (125.0, "Skip to next", "skip"),
         ] {
-            let r = Rect::from_center_size(pos2(mid + dx, y), vec2(52.0, 46.0));
+            let r = Rect::from_center_size(pos2(mid + dx, y), vec2(46.0, 46.0));
             if button(ui, r, name, p.soft) {
-                if short == "Reset" {
+                if short == "reset" {
                     self.timer.reset(&self.settings);
                 } else {
                     self.timer.skip(now, &self.settings);
                 }
                 self.dirty = true;
             }
-            text(ui, r.center(), short, font("ui", 12.0), p.muted, 0.0);
+            chrome::icon(ui, r.center(), short, p.muted);
         }
         text(
             ui,
-            pos2(mid, top + 478.0),
+            pos2(mid, top + 499.0),
             &self.timer.session_line(),
             font("ui", 12.0),
             p.muted,
