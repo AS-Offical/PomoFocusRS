@@ -127,7 +127,7 @@ pub fn show(
         *draft = None;
     }
     if list.items.iter().any(|t| t.done) {
-        let id = egui::Id::new("confirm-clear");
+        let id = egui::Id::unique("confirm-clear");
         let asking = ui.data(|d| d.get_temp::<bool>(id).unwrap_or(false));
         let label = if asking {
             "Clear completed tasks? Click again"
