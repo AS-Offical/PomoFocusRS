@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod chrome;
+mod settings_ui;
 mod store;
 mod tasks_ui;
 
@@ -21,6 +22,8 @@ struct Palette {
     soft: Color32,
     active: Color32,
     muted: Color32,
+    accent: Color32,
+    edge: Color32,
 }
 
 fn palette(dark: bool, dim: bool) -> Palette {
@@ -41,6 +44,8 @@ fn palette(dark: bool, dim: bool) -> Palette {
         // Q14: the active tab uses a dark surface so its light text stays readable.
         Palette {
             page,
+            accent: ACCENT,
+            edge: EDGE,
             paper,
             ink,
             soft: rgb(0x21, 0x1c, 0x1a),
@@ -50,6 +55,8 @@ fn palette(dark: bool, dim: bool) -> Palette {
     } else {
         Palette {
             page,
+            accent: ACCENT,
+            edge: EDGE,
             paper: rgb(0xff, 0xfb, 0xf6),
             ink: rgb(0x3b, 0x2f, 0x2a),
             soft: rgb(0xf6, 0xec, 0xe4),
@@ -122,6 +129,7 @@ struct App {
     settings: Settings,
     timer: TimerState,
     dirty: bool,
+    settings_open: bool,
     tasks: pomofocus_core::tasks::TaskList,
     draft: Option<pomofocus_core::tasks::Task>,
 }
@@ -132,7 +140,7 @@ impl App {
         let (area, _) = ui.allocate_exact_size(vec2(width, 730.0), egui::Sense::hover());
         let mid = area.center().x;
         chrome::background(ui, p.page);
-        chrome::header(ui, mid, area.top() + 42.0, width);
+        self.settings_open |= chrome::header(ui, mid, area.top() + 42.0, width);
         chrome::tasks(ui, mid, area.top() + 690.0, width);
         let card = Rect::from_min_size(
             pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
@@ -169,9 +177,9 @@ impl App {
                 })
                 .collect();
             for end in [points.first(), points.last()].into_iter().flatten() {
-                ui.painter().circle_filled(*end, 2.5, ACCENT);
+                ui.painter().circle_filled(*end, 2.5, p.accent);
             }
-            ui.painter().line(points, Stroke::new(5.0, ACCENT));
+            ui.painter().line(points, Stroke::new(5.0, p.accent));
         }
         let clock = format_clock(self.timer.remaining(now));
         text(
@@ -194,7 +202,7 @@ impl App {
         let y = top + 439.0;
         let start = Rect::from_center_size(pos2(mid, y), vec2(176.0, 56.0));
         ui.painter()
-            .rect_filled(start.translate(vec2(0.0, 5.0)), 28.0, EDGE);
+            .rect_filled(start.translate(vec2(0.0, 5.0)), 28.0, p.edge);
         let label = if self.timer.is_running() {
             "PAUSE"
         } else {
@@ -202,7 +210,7 @@ impl App {
         };
         let space =
             ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.key_pressed(egui::Key::Space));
-        if button(ui, start, "Start or pause", ACCENT) || space {
+        if button(ui, start, "Start or pause", p.accent) || space {
             self.timer.toggle(now, &self.settings);
             self.dirty = true;
         }
@@ -256,10 +264,25 @@ impl eframe::App for App {
             Appearance::Dark => true,
             Appearance::Auto => ui.ctx().system_theme() == Some(egui::Theme::Dark),
         };
-        let p = palette(
+        let mut p = palette(
             dark,
             self.settings.dim_when_running && self.timer.is_running(),
         );
+        let themes = settings_ui::THEMES;
+        let theme = themes
+            .iter()
+            .find(|t| t.0 == self.settings.theme)
+            .unwrap_or(&themes[0]);
+        (p.accent, p.edge) = (settings_ui::color(theme.4), settings_ui::color(theme.3));
+        if !(self.settings.dim_when_running && self.timer.is_running()) {
+            let base = settings_ui::color(theme.2);
+            let night = rgb(0x0e, 0x0c, 0x0b);
+            p.page = if dark {
+                night.lerp_to_gamma(base, 0.24)
+            } else {
+                base
+            };
+        }
         let frame = egui::Frame::new().fill(p.page);
         egui::CentralPanel::default().frame(frame).show(ui, |ui| {
             egui::ScrollArea::vertical()
@@ -280,6 +303,15 @@ impl eframe::App for App {
                     });
                 });
         });
+        if self.settings_open {
+            let old = self.settings.clone();
+            self.settings_open = settings_ui::show(ui.ctx(), &mut self.settings);
+            if old != self.settings {
+                self.settings.sanitize();
+                self.timer.settings_changed(&old, &self.settings);
+                self.dirty = true;
+            }
+        }
         let title = self.timer.window_title(now);
         ui.ctx()
             .send_viewport_cmd(egui::ViewportCommand::Title(title));
@@ -312,6 +344,7 @@ fn main() -> eframe::Result {
                 settings,
                 timer,
                 dirty: false,
+                settings_open: false,
                 tasks,
                 draft: None,
             }))
