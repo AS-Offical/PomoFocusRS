@@ -7,9 +7,11 @@ listed in [§ Reference quirks](#reference-quirks-need-a-decision) and are **not
 
 Legend: `[ ]` not started · `[x]` done and verified · `[~]` agreed deviation (note why).
 
-Status of reference screenshots: **pending**. The README ships three (`docs/images/screenshot-{light,dark,wallpaper}.png`);
-"dim while focusing" and the small-window states still have to be captured by running the Electron reference
-(`xvfb-run`, see the reference `AGENTS.md`). They will be committed under `docs/reference/`.
+Reference screenshots: captured by running the real Electron reference under Xvfb with the three fonts installed locally
+(without them Chromium silently falls back, because the reference loads fonts from Google Fonts at runtime and this
+sandbox is offline). Light / dark / dim at 900×820 and 430×770 are in `docs/reference/`; computed styles of the key
+elements are in `docs/reference/computed-styles-w900.json`. A wallpaper capture is still to do. Caveats: Xvfb, software
+GL, no fractional scaling, Linux only.
 
 ---
 
@@ -198,9 +200,9 @@ Windows NSIS + portable x64 · macOS dmg x64 + arm64 · Linux AppImage, deb, rpm
 ## Reference quirks (need a decision)
 
 **Decisions (owner, 2026-12-11): fix the bugs; verification on Windows/macOS is delegated to the CI runners; for Q10
-"do what's best".** Resulting plan, one row per quirk below: Q1, Q2, Q3, Q4, Q5, Q6, Q8, Q9, Q11 are **fixed as proposed**;
+"do what's best".** Resulting plan, one row per quirk below: Q1, Q2, Q3, Q4, Q5, Q6, Q8, Q9, Q11, Q14 are **fixed as proposed**;
 Q10 is **dropped** (no page zoom and no UI-scale setting: native toolkits follow the OS scale factor, and a second scale
-knob adds complexity for no clear user benefit; revisit only if an accessibility need appears); Q12 **bar only**; Q7 is
+knob adds complexity for no clear user benefit; revisit only if an accessibility need appears); Q12 **ring** (corrected, see table); Q7 is
 **kept** (it is not a defect: skipping never counts as a completed session, so it can never trigger a long break); Q13 is
 not applicable. Each fix gets a unit test and a line in the changelog so the deviation from the reference is traceable.
 
@@ -217,11 +219,25 @@ not applicable. Each fix gets a unit test and a line in the changelog so the dev
 | Q9 | Duration inputs: HTML `max` is 180/60/90 but JS only enforces ≥ 1, so larger values typed in are accepted. | Clamp to the documented maxima. |
 | Q10 | Zoom (`Ctrl +/-/0`) scales the web page. A native UI has no page zoom. | Replace with an optional UI-scale setting only if the toolkit supports it cheaply; otherwise drop and tell you. |
 | Q11 | If the app is relaunched after a running timer's end time has passed, the session is credited and the alarm sounds at launch (even hours later). | Port the crediting; suppress the *sound* when the end was more than a few minutes ago and show the toast only. Needs your OK. |
-| Q12 | The markup contains a circular progress `ring` that the final CSS does not appear to use; the visible progress is the 4 px bar on the top of the card. | Port the bar only (parity with what is on screen). To be confirmed from screenshots. |
+| Q12 | **Retracted.** I first read the CSS incompletely and wrongly concluded the circular ring was unused. Running the reference shows the ring **is** the main progress indicator (300 px SVG circle, r 136, stroke 5, `stroke-dasharray 855`, round caps, starts at 12 o'clock, 1 s linear transition); the 4 px bar along the card top is hidden/covered by the redesign. | Port the **ring**. |
 | Q13 | README download table lists `3.4.0` file names while the release is `3.4.2`. | Irrelevant here; noted for the changelog. |
+| Q14 | In *dim while focusing* the active mode tab keeps a white pill (`#fff`) while its text colour becomes the light dim ink (`#e9dfd8`): nearly invisible text (seen in `docs/reference/w900-dim.png`). | Fix: active pill uses the dim `soft` surface; text keeps contrast ≥ 4.5:1. |
 
 ## Toolkit-dependent items (decided in `docs/DECISIONS.md` after the prototypes)
 
 Gradients and image backgrounds with fade · custom fonts and OpenType features (`tabular-nums` for the clock) ·
 native-looking date picker · text input/IME · screen-reader support · fractional scaling · notifications on each OS ·
 native file dialogs. Any item the chosen toolkit cannot do will be reported as a trade-off before it is dropped.
+
+
+## Measured reference layout (900×820 window, light, computed styles)
+
+Shell max-width 640 (centred; page scrolls vertically). Brand `Fraunces 700 21px, -0.5px`. Nav pills `DM Sans 600 13px`,
+40 px high, radius 99, fill `#ffffff1f`, 1 px `#ffffff38`. Timer card **490 px wide, radius 32, paper `#fffbf6`, ink
+`#3b2f2a`**, shadow `0 30px 70px -20px` dark-tinted. Mode tabs: a 320×41 pill container (`soft #f6ece4`), each tab 33 px
+high radius 99, `DM Sans 600 13px`; active tab white. Dial 300×300 (`min(300px, 74vw)`), clock **DM Mono 500 74px,
+letter-spacing -3px**, meta `DM Sans 12.5px #a08c82`. START **176×56 pill, DM Sans 700 14px, letter-spacing .16em (2.24px)**,
+fill accent `#b84f40`, 5 px lower "press" edge, soft drop shadow. Round buttons 46×46 `soft`, icon `#7d6a61`. Session line
+`DM Sans 12px` with the bold part in DM Mono 500. Tasks title `Fraunces 600 24px`. Add-task button 520×62, dashed outline,
+radius 20, fill `#ffffff10`. Dim: card `#181513`, ink `#e9dfd8`, top bar/tasks/footer at 55 % opacity (100 % on hover),
+page near-black.
