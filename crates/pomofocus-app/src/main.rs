@@ -1,16 +1,270 @@
-//! PomoFocus desktop application entry point.
+//! PomoFocus desktop application: timer screen.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use eframe::egui;
+mod store;
 
-/// Placeholder shell: the real UI arrives in milestone 3.
-struct Shell;
+use eframe::egui::{self, pos2, vec2, Align2, Color32, FontFamily, FontId, Rect, Stroke, Ui};
+use pomofocus_core::{timer::format_clock, Appearance, Mode, Settings, TimerState};
 
-impl eframe::App for Shell {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        egui::CentralPanel::default().show(ui, |ui| {
-            ui.heading(pomofocus_core::APP_NAME);
+const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
+    Color32::from_rgb(r, g, b)
+}
+const ACCENT: Color32 = rgb(0xb8, 0x4f, 0x40);
+const EDGE: Color32 = rgb(0x92, 0x39, 0x2f);
+
+struct Palette {
+    page: Color32,
+    paper: Color32,
+    ink: Color32,
+    soft: Color32,
+    active: Color32,
+    muted: Color32,
+}
+
+fn palette(dark: bool, dim: bool) -> Palette {
+    let page = if dim {
+        rgb(8, 7, 6)
+    } else if dark {
+        rgb(0x33, 0x1a, 0x16)
+    } else {
+        rgb(0xa8, 0x43, 0x36)
+    };
+    if dark || dim {
+        let soft = rgb(0x29, 0x23, 0x20);
+        let (paper, ink, muted) = (
+            rgb(0x18, 0x15, 0x13),
+            rgb(0xe9, 0xdf, 0xd8),
+            rgb(0xa0, 0x8c, 0x82),
+        );
+        // Q14: the active tab uses a dark surface so its light text stays readable.
+        Palette {
+            page,
+            paper,
+            ink,
+            soft: rgb(0x21, 0x1c, 0x1a),
+            active: soft,
+            muted,
+        }
+    } else {
+        Palette {
+            page,
+            paper: rgb(0xff, 0xfb, 0xf6),
+            ink: rgb(0x3b, 0x2f, 0x2a),
+            soft: rgb(0xf6, 0xec, 0xe4),
+            active: Color32::WHITE,
+            muted: rgb(0x7d, 0x6a, 0x61),
+        }
+    }
+}
+
+fn font(name: &str, size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name(name.into()))
+}
+
+fn install_fonts(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    macro_rules! add {
+        ($name:literal, $file:literal) => {
+            let data = egui::FontData::from_static(include_bytes!(concat!(
+                "../../../assets/fonts/",
+                $file
+            )));
+            fonts.font_data.insert($name.into(), data.into());
+            fonts
+                .families
+                .insert(FontFamily::Name($name.into()), vec![$name.into()]);
+        };
+    }
+    add!("ui", "DMSans-SemiBold.ttf");
+    add!("bold", "DMSans-Bold.ttf");
+    add!("clock", "DMMono-Medium.ttf");
+    add!("brand", "Fraunces-Bold.ttf");
+    ctx.set_fonts(fonts);
+}
+
+fn text(ui: &Ui, at: egui::Pos2, s: &str, f: FontId, color: Color32, spacing: f32) {
+    let mut job = egui::text::LayoutJob::default();
+    let format = egui::TextFormat {
+        font_id: f,
+        color,
+        extra_letter_spacing: spacing,
+        ..Default::default()
+    };
+    job.append(s, 0.0, format);
+    let galley = ui.painter().layout_job(job);
+    let rect = Align2::CENTER_CENTER.anchor_size(at, galley.size());
+    ui.painter().galley(rect.min, galley, color);
+}
+
+/// A painted button with an accessible name and a visible focus ring.
+fn button(ui: &mut Ui, rect: Rect, label: &str, fill: Color32) -> bool {
+    let response = ui.interact(rect, ui.scope_id().with(label), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+    ui.painter().rect_filled(rect, rect.height() / 2.0, fill);
+    if response.has_focus() {
+        let stroke = Stroke::new(2.0, ACCENT);
+        ui.painter().rect_stroke(
+            rect.expand(3.0),
+            rect.height() / 2.0 + 3.0,
+            stroke,
+            egui::StrokeKind::Outside,
+        );
+    }
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
+}
+
+struct App {
+    settings: Settings,
+    timer: TimerState,
+    dirty: bool,
+}
+
+impl App {
+    fn card(&mut self, ui: &mut Ui, p: &Palette, now: i64) {
+        let width = ui.available_width();
+        let (area, _) = ui.allocate_exact_size(vec2(width, 600.0), egui::Sense::hover());
+        let mid = area.center().x;
+        let brand = pos2(mid, area.top() + 34.0);
+        text(
+            ui,
+            brand,
+            "PomoFocus",
+            font("brand", 21.0),
+            Color32::WHITE,
+            -0.5,
+        );
+        let card = Rect::from_min_size(
+            pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 72.0),
+            vec2((width - 20.0).min(490.0), 510.0),
+        );
+        ui.painter().rect_filled(card, 32.0, p.paper);
+        let top = card.top();
+
+        let tabs = Rect::from_center_size(pos2(mid, top + 44.0), vec2(320.0, 41.0));
+        ui.painter().rect_filled(tabs, 20.0, p.soft);
+        for (i, mode) in Mode::ALL.into_iter().enumerate() {
+            let tab = Rect::from_min_size(
+                tabs.min + vec2(4.0 + 104.0 * i as f32, 4.0),
+                vec2(104.0, 33.0),
+            );
+            let on = self.timer.mode == mode;
+            if button(ui, tab, mode.label(), if on { p.active } else { p.soft }) {
+                self.timer.set_mode(mode, &self.settings);
+                self.dirty = true;
+            }
+            let color = if on { p.ink } else { p.muted };
+            text(ui, tab.center(), mode.label(), font("ui", 13.0), color, 0.0);
+        }
+
+        let c = pos2(mid, top + 230.0);
+        ui.painter()
+            .circle_stroke(c, 136.0, Stroke::new(5.0, p.soft));
+        let progress = self.timer.progress(now, &self.settings);
+        if progress > 0.0 {
+            let points: Vec<_> = (0..=180)
+                .map(|i| {
+                    let a = std::f32::consts::TAU * (progress * i as f32 / 180.0 - 0.25);
+                    c + 136.0 * vec2(a.cos(), a.sin())
+                })
+                .collect();
+            for end in [points.first(), points.last()].into_iter().flatten() {
+                ui.painter().circle_filled(*end, 2.5, ACCENT);
+            }
+            ui.painter().line(points, Stroke::new(5.0, ACCENT));
+        }
+        let clock = format_clock(self.timer.remaining(now));
+        text(ui, c, &clock, font("clock", 74.0), p.ink, -3.0);
+        text(
+            ui,
+            c + vec2(0.0, 58.0),
+            &self.timer.meta_line(""),
+            font("ui", 12.5),
+            p.muted,
+            0.0,
+        );
+
+        let y = top + 420.0;
+        let start = Rect::from_center_size(pos2(mid, y), vec2(176.0, 56.0));
+        ui.painter()
+            .rect_filled(start.translate(vec2(0.0, 5.0)), 28.0, EDGE);
+        let label = if self.timer.is_running() {
+            "PAUSE"
+        } else {
+            "START"
+        };
+        let space =
+            ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.key_pressed(egui::Key::Space));
+        if button(ui, start, "Start or pause", ACCENT) || space {
+            self.timer.toggle(now, &self.settings);
+            self.dirty = true;
+        }
+        text(
+            ui,
+            start.center(),
+            label,
+            font("bold", 14.0),
+            Color32::WHITE,
+            2.24,
+        );
+        for (dx, name, short) in [
+            (-130.0, "Reset timer", "Reset"),
+            (130.0, "Skip to next", "Skip"),
+        ] {
+            let r = Rect::from_center_size(pos2(mid + dx, y), vec2(52.0, 46.0));
+            if button(ui, r, name, p.soft) {
+                if short == "Reset" {
+                    self.timer.reset(&self.settings);
+                } else {
+                    self.timer.skip(now, &self.settings);
+                }
+                self.dirty = true;
+            }
+            text(ui, r.center(), short, font("ui", 12.0), p.muted, 0.0);
+        }
+        text(
+            ui,
+            pos2(mid, top + 478.0),
+            &self.timer.session_line(),
+            font("ui", 12.0),
+            p.muted,
+            0.0,
+        );
+    }
+}
+
+impl eframe::App for App {
+    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        let now = chrono::Utc::now().timestamp_millis();
+        let day = chrono::Local::now().format("%Y-%m-%d").to_string();
+        if self.timer.tick(now, &day, "", &self.settings).is_some() {
+            self.dirty = true;
+        }
+        let dark = match self.settings.appearance {
+            Appearance::Light => false,
+            Appearance::Dark => true,
+            Appearance::Auto => ui.ctx().system_theme() == Some(egui::Theme::Dark),
+        };
+        let p = palette(
+            dark,
+            self.settings.dim_when_running && self.timer.is_running(),
+        );
+        let frame = egui::Frame::new().fill(p.page);
+        egui::CentralPanel::default().frame(frame).show(ui, |ui| {
+            egui::ScrollArea::vertical()
+                .auto_shrink(false)
+                .show(ui, |ui| self.card(ui, &p, now));
         });
+        let title = self.timer.window_title(now);
+        ui.ctx()
+            .send_viewport_cmd(egui::ViewportCommand::Title(title));
+        if self.dirty {
+            // A failed save is retried on the next frame.
+            self.dirty = store::save(&self.settings, &self.timer).is_err();
+        }
+        ui.ctx()
+            .request_repaint_after(std::time::Duration::from_millis(250));
     }
 }
 
@@ -27,6 +281,30 @@ fn main() -> eframe::Result {
     eframe::run_native(
         pomofocus_core::APP_NAME,
         options,
-        Box::new(|_cc| Ok(Box::new(Shell))),
+        Box::new(|cc| {
+            install_fonts(&cc.egui_ctx);
+            let (settings, timer) = store::load();
+            Ok(Box::new(App {
+                settings,
+                timer,
+                dirty: false,
+            }))
+        }),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Q14: the active tab text stays readable in dim mode.
+    #[test]
+    fn q14_dim_active_tab_contrast() {
+        let lum = |c: Color32| {
+            let l = egui::Rgba::from(c);
+            0.2126 * l.r() + 0.7152 * l.g() + 0.0722 * l.b()
+        };
+        let p = palette(false, true);
+        assert!((lum(p.ink) + 0.05) / (lum(p.active) + 0.05) >= 4.5);
+    }
 }

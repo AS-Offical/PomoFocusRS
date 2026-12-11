@@ -1,0 +1,42 @@
+//! Saves settings and timer state as JSON in the per-user data folder.
+
+use pomofocus_core::{Settings, TimerState};
+use std::{env, fs, io, path::PathBuf};
+
+fn dir() -> Option<PathBuf> {
+    let var = |k| env::var_os(k).map(PathBuf::from);
+    let base = if cfg!(windows) {
+        var("APPDATA")
+    } else if cfg!(target_os = "macos") {
+        var("HOME").map(|h| h.join("Library/Application Support"))
+    } else {
+        var("XDG_DATA_HOME").or_else(|| var("HOME").map(|h| h.join(".local/share")))
+    };
+    base.map(|b| b.join("pomofocus"))
+}
+
+pub fn load() -> (Settings, TimerState) {
+    let read = |name| dir().and_then(|d| fs::read_to_string(d.join(name)).ok());
+    let settings =
+        read("settings.json").map_or_else(Settings::default, |s| Settings::from_json_lossy(&s));
+    let timer = read("timer.json").map_or_else(
+        || TimerState::new(&settings),
+        |s| TimerState::from_json_lossy(&s, &settings),
+    );
+    (settings, timer)
+}
+
+/// Writes to a temporary file first, then renames it over the old one.
+pub fn save(settings: &Settings, timer: &TimerState) -> io::Result<()> {
+    let dir = dir().ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+    fs::create_dir_all(&dir)?;
+    for (name, body) in [
+        ("settings.json", settings.to_json()),
+        ("timer.json", timer.to_json()),
+    ] {
+        let tmp = dir.join(format!("{name}.tmp"));
+        fs::write(&tmp, body)?;
+        fs::rename(tmp, dir.join(name))?;
+    }
+    Ok(())
+}

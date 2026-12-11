@@ -12,3 +12,9 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
   alarm or notification is produced.
 - Q7 kept: skipping a focus session always leads to a short break and is never credited.
 - Changing a duration only updates an idle timer when that mode's own length changed (the original reset any idle timer).
+
+## Timer screen (unreleased)
+
+- Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.
+- Settings and timer state are saved between launches.
+- Fixed Q14: the active tab is readable in dim mode.
