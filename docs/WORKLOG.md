@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Built window memory (eframe `persistence`), single instance (lock file, no socket) and window shortcuts. A full disk in
+  the build sandbox stopped one test run; after cleaning, fmt, clippy and tests passed on Linux. None of the window
+  behaviour was tried by hand. The second-launch focus may be ignored by some window managers.
 - Built custom themes, theme removal and restore, wallpaper and profile picture. Added the `image` crate with only JPEG
   and PNG. fmt, clippy and tests passed on Linux. File dialogs and the look were not tried by hand.
 - Built task projects, notes, templates, toolbar buttons (projects, templates, sort, clear), messages and estimate dots.

@@ -4,6 +4,7 @@
 mod audio;
 mod chrome;
 mod images;
+mod instance;
 mod report_ui;
 mod settings_ui;
 mod store;
@@ -151,11 +152,43 @@ struct App {
     view: tasks_ui::View,
     audio: audio::Audio,
     clearing: bool,
+    on_top: bool,
     wallpaper: Option<egui::TextureHandle>,
     avatar: Option<egui::TextureHandle>,
 }
 
 impl App {
+    /// F11 full screen, Ctrl or Cmd with Shift+T for always on top, Ctrl or Cmd with W to close.
+    fn window_keys(&mut self, ctx: &egui::Context) {
+        use egui::{Key, Modifiers, ViewportCommand, WindowLevel};
+        let shift = Modifiers::COMMAND | Modifiers::SHIFT;
+        let (full, top, close) = ctx.input_mut(|i| {
+            (
+                i.consume_key(Modifiers::NONE, Key::F11),
+                i.consume_key(shift, Key::T),
+                i.consume_key(Modifiers::COMMAND, Key::W),
+            )
+        });
+        if full {
+            let now = ctx.input(|i| i.viewport().fullscreen.unwrap_or(false));
+            ctx.send_viewport_cmd(ViewportCommand::Fullscreen(!now));
+        }
+        if top {
+            self.on_top = !self.on_top;
+            let level = if self.on_top {
+                WindowLevel::AlwaysOnTop
+            } else {
+                WindowLevel::Normal
+            };
+            ctx.send_viewport_cmd(ViewportCommand::WindowLevel(level));
+            let note = if self.on_top { "on" } else { "off" };
+            self.view.toast(ctx, format!("Always on top {note}"));
+        }
+        if close {
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
+    }
+
     /// Lets the user pick a new wallpaper or profile picture.
     fn picture(&mut self, ctx: &egui::Context, slot: (&str, u32)) {
         match images::choose(slot) {
@@ -279,8 +312,10 @@ impl App {
         } else {
             "START"
         };
-        let space =
-            ui.memory(|m| m.focused().is_none()) && ui.input(|i| i.key_pressed(egui::Key::Space));
+        let space = ui.memory(|m| m.focused().is_none())
+            && !(self.settings_open || self.report_open || self.clearing)
+            && self.view.draft.is_none()
+            && ui.input(|i| i.key_pressed(egui::Key::Space));
         if button(ui, start, "Start or pause", p.accent) || space {
             self.timer.toggle(now, &self.settings);
             self.dirty = true;
@@ -324,6 +359,12 @@ impl eframe::App for App {
         let now = chrono::Utc::now().timestamp_millis();
         let day = chrono::Local::now().format("%Y-%m-%d").to_string();
         let title = self.tasks.active_title().to_owned();
+        self.window_keys(ui.ctx());
+        if store::file("").is_some_and(|folder| instance::woken(&folder)) {
+            ui.ctx()
+                .send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Focus);
+        }
         // Any key or pointer press stops a ringing alarm.
         let pressed = ui.input(|i| {
             i.events.iter().any(|e| {
@@ -505,6 +546,15 @@ impl eframe::App for App {
 }
 
 fn main() -> eframe::Result {
+    // Held until the program ends.
+    let mut _lock = None;
+    if let Some(folder) = store::file("") {
+        let (first, lock) = instance::acquire(&folder);
+        if !first {
+            return Ok(());
+        }
+        _lock = lock;
+    }
     let viewport = egui::ViewportBuilder::default()
         .with_title(pomofocus_core::APP_NAME)
         .with_app_id("pomofocus")
@@ -530,6 +580,7 @@ fn main() -> eframe::Result {
                 tasks,
                 view: tasks_ui::View::default(),
                 clearing: false,
+                on_top: false,
                 wallpaper: images::load(&cc.egui_ctx, images::WALLPAPER),
                 avatar: images::load(&cc.egui_ctx, images::AVATAR),
                 audio: audio::Audio::default(),

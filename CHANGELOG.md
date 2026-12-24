@@ -24,6 +24,9 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 
 - Custom themes, removing and restoring built-in themes, wallpaper (PNG or JPEG) and profile picture.
 
+- Window size, position and maximised state are remembered. A second launch brings the first window forward. F11 full
+  screen, Ctrl/Cmd+Shift+T always on top, Ctrl/Cmd+W closes.
+
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.

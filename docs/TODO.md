@@ -15,7 +15,7 @@ State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `P
 - Tasks: a calendar date picker. Projects and templates open as floating panels, not inline as in the original. Click
   through them by hand.
 - Themes and pictures: try them by hand. Other picture formats than PNG and JPEG.
-- Window: remembered size and position, single instance, always on top, full screen.
+- Window: try memory, single instance and shortcuts by hand on each OS.
 - Notion import.
 - Accessibility pass: dialog focus, labels on every icon button, focus ring everywhere, keyboard use.
 

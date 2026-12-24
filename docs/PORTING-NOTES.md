@@ -124,10 +124,10 @@ GL, no fractional scaling, Linux only.
 
 - [ ] Partly (sent through notify-rust, not seen on a real desktop on any OS). Desktop notification at session end, title `Pomofocus`, body `Focus session complete. Time for a break.` /
       `Break is over.` Setting `notification` (default on).
-- [ ] Partly (default and minimum size only). Window: default 900×820, minimum 380×560, remembers size, position (only if still on a connected display) and
+- [~] (Not tried by hand.) Window: default 900×820, minimum 380×560, remembers size, position (only if still on a connected display) and
       maximised state. Saves are debounced (~400 ms) and atomic.
-- [ ] Single instance: a second launch focuses (and restores) the first window.
-- [ ] Partly (Space and Esc only). Shortcuts: `Space` start/pause (not while a dialog/inline editor is open, and not when a text field, select, button,
+- [~] (Not tried by hand.) Single instance: a second launch focuses (and restores) the first window.
+- [~] (No zoom, see Q10. Not tried by hand.) Shortcuts: `Space` start/pause (not while a dialog/inline editor is open, and not when a text field, select, button,
       link or radio has focus); `Esc` closes dialogs; `F11` fullscreen; `Ctrl/Cmd+Shift+T` always on top;
       `Ctrl/Cmd +/-/0` zoom (steps of 0.5 within ±3 — decision needed for a native UI, see Q10); `Ctrl+W` closes on
       Windows/Linux. macOS keeps a standard app menu.
