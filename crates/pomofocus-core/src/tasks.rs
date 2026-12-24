@@ -14,6 +14,17 @@ pub struct Task {
     pub done: bool,
 }
 
+impl Task {
+    /// Q3: the tag and due date line shown under the title, if either is set.
+    pub fn details(&self) -> Option<String> {
+        let parts: Vec<&str> = [self.tag.trim(), self.due.trim()]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect();
+        (!parts.is_empty()).then(|| parts.join("  "))
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct TaskList {
@@ -99,6 +110,16 @@ mod tests {
         l.clear_completed();
         assert_eq!(l.items.len(), 1);
         assert_eq!(l.items[0].title, "b");
+    }
+
+    #[test]
+    fn q3_details_show_tag_and_due() {
+        let mut task = Task::default();
+        assert_eq!(task.details(), None);
+        task.due = "2026-12-31".into();
+        assert_eq!(task.details().as_deref(), Some("2026-12-31"));
+        task.tag = "docs".into();
+        assert_eq!(task.details().as_deref(), Some("docs  2026-12-31"));
     }
 
     #[test]

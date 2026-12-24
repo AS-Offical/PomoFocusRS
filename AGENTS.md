@@ -10,8 +10,8 @@ Electron app; this one uses egui/eframe and ships as one small executable for Wi
 
 Core principle: everything stays on the user's machine. No accounts, analytics or telemetry. Do not add network behaviour.
 
-Current state: milestone 1 is done (workspace, CI, packaging, release automation). The app opens a window and nothing
-else yet. Features land in the order listed in `docs/PORTING-NOTES.md`.
+Current state: the timer, tasks, report, CSV export and a basic Settings dialog work. Sound, notifications, projects,
+templates, custom themes, wallpapers and the Notion import are not built. `docs/PORTING-NOTES.md` has the checklist.
 
 ## Repository map
 

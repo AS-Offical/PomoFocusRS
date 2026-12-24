@@ -6,81 +6,84 @@ Where the reference is ambiguous, the rule is **copy the reference exactly**. It
 listed in [§ Reference quirks](#reference-quirks-need-a-decision) and are **not** ported or fixed until agreed.
 
 Legend: `[ ]` not started · `[x]` done and verified · `[~]` agreed deviation (note why).
+An unticked item that starts with "Partly" is partly built; the note says what is missing. A tick means the code and its
+unit tests or a Linux run cover it. Nothing has been checked by hand on Windows or macOS.
 
 Reference screenshots: captured by running the real Electron reference under Xvfb with the three fonts installed locally
 (without them Chromium silently falls back, because the reference loads fonts from Google Fonts at runtime and this
 sandbox is offline). Light / dark / dim at 900×820 and 430×770 are in `docs/reference/`; computed styles of the key
-elements are in `docs/reference/computed-styles-w900.json`. A wallpaper capture is still to do. Caveats: Xvfb, software
+elements are in `docs/reference/computed-styles-w900.json`. A capture of the original with a wallpaper applied is in
+`docs/images/screenshot-wallpaper.png` (1456×819, not one of the two reference sizes). Caveats: Xvfb, software
 GL, no fractional scaling, Linux only.
 
 ---
 
 ## 1. Timer
 
-- [ ] Three modes: **Pomodoro** (`focus`), **Short Break** (`short`), **Long Break** (`long`). Defaults 25 / 5 / 15 min.
-- [ ] Start / Pause (one button, label `START` / `PAUSE`), Reset (current mode only), Skip.
-- [ ] **Timestamp based**: store `end_at`; remaining = `ceil((end_at - now) / 1s)`, clamped to ≥ 0. Re-evaluated on a short
+- [x] Three modes: **Pomodoro** (`focus`), **Short Break** (`short`), **Long Break** (`long`). Defaults 25 / 5 / 15 min.
+- [x] Start / Pause (one button, label `START` / `PAUSE`), Reset (current mode only), Skip.
+- [x] **Timestamp based**: store `end_at`; remaining = `ceil((end_at - now) / 1s)`, clamped to ≥ 0. Re-evaluated on a short
       interval and whenever the window becomes visible/focused again (reference: 250 ms + `visibilitychange`).
-- [ ] Pause clears `end_at` and keeps `remaining`. Start with `remaining <= 0` first resets to the mode duration.
-- [ ] Switching mode (tab click) while running **stops** the timer and resets `remaining` to that mode's duration. No prompt.
-- [ ] Changing a duration in Settings while that mode is selected and not running updates `remaining` immediately.
+- [x] Pause clears `end_at` and keeps `remaining`. Start with `remaining <= 0` first resets to the mode duration.
+- [x] Switching mode (tab click) while running **stops** the timer and resets `remaining` to that mode's duration. No prompt.
+- [~] (Differs: only a change to the current mode's own length updates the idle timer.) Changing a duration in Settings while that mode is selected and not running updates `remaining` immediately.
       Durations are clamped to ≥ 1 min in the reference JS (the HTML `max` attributes are 180 / 60 / 90; see quirk Q9).
-- [ ] Long-break interval (default 4, min 2, max 12) and daily goal (default 8, min 1, max 24).
-- [ ] **Completion** (`advance(credit = true)`): record `{date: local day, mode, mins: configured duration of that mode,
+- [x] Long-break interval (default 4, min 2, max 12) and daily goal (default 8, min 1, max 24).
+- [ ] Partly (no alarm, toast or notification). **Completion** (`advance(credit = true)`): record `{date: local day, mode, mins: configured duration of that mode,
       task: active task title if focus else ""}`; focus → `completed += 1`, active task `pomos += 1`; if `auto_check` and
       `pomos >= estimate` the task becomes done; play alarm if `alarm`; toast; notification if enabled.
-- [ ] Next mode after focus completion: `long` if `completed % long_interval == 0`, else `short`. After any break: `focus`.
-- [ ] **Skip** (`advance(false)`): no record, no `completed`, no task `pomos`, no alarm/toast/notification. Skipping from focus
+- [x] Next mode after focus completion: `long` if `completed % long_interval == 0`, else `short`. After any break: `focus`.
+- [x] **Skip** (`advance(false)`): no record, no `completed`, no task `pomos`, no alarm/toast/notification. Skipping from focus
       always goes to `short` (never `long`); skipping a break goes to `focus`.
-- [ ] Auto-start: after a *credited* focus → start the break if `auto_break`; after a *credited* break → start focus if
+- [x] Auto-start: after a *credited* focus → start the break if `auto_break`; after a *credited* break → start focus if
       `auto_focus`. Never after Skip.
-- [ ] Relaunch while running: if `end_at` is in the future the timer continues; if it already passed, the session is
+- [x] Relaunch while running: if `end_at` is in the future the timer continues; if it already passed, the session is
       **completed and credited** on launch (reference calls `advance(true)`), which also plays the alarm (see quirk Q11).
 - [ ] Optional **ticking** sound: once per displayed second, **focus mode only**, synthesized 1100 Hz blip, ~40 ms,
       gain 0.04 with exponential decay.
-- [ ] Session line: `#{completed + 1} · {time to focus | a short pause | a longer reset}`.
-- [ ] "Meta" line: `Ready when you are` / `Focusing on {active task title or "your work"}` (shown while running).
-- [ ] Window title: `MM:SS — {Pomodoro|Short Break|Long Break} | PomoFocus`.
-- [ ] Progress along the top of the card = `1 - remaining / duration`, clamped 0..1, eased width (~0.6 s).
+- [x] Session line: `#{completed + 1} · {time to focus | a short pause | a longer reset}`.
+- [x] "Meta" line: `Ready when you are` / `Focusing on {active task title or "your work"}` (shown while running).
+- [x] Window title: `MM:SS — {Pomodoro|Short Break|Long Break} | PomoFocus`.
+- [~] (Q12: the ring is drawn instead. It updates four times a second with no easing.) Progress along the top of the card = `1 - remaining / duration`, clamped 0..1, eased width (~0.6 s).
       (The markup also contains an unused circular `dial`/`ring`; see quirk Q12.)
 
 ## 2. Tasks, projects, templates
 
-- [ ] Task fields: `id`, `title` (≤ 100), `project`, `note`, `estimate` (1–8 in the form), `tag`, `due` (date), `pomos`,
+- [ ] Partly (no project or note). Task fields: `id`, `title` (≤ 100), `project`, `note`, `estimate` (1–8 in the form), `tag`, `due` (date), `pomos`,
       `done`, optional `source_id` (Notion). IDs are millisecond timestamps in the reference; any unique id is fine as long as
       old data imports.
-- [ ] Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
+- [ ] Partly (no project or notes, the due date is typed text). Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
       date picker)**. New task becomes the **active task**.
-- [ ] Edit task, Delete task (if it was active, the first remaining task becomes active, else none).
-- [ ] Click a task row = make it active (toast `Now focusing on “{title}”`). Active, not-done task is highlighted.
-- [ ] Check button: done ⇄ reopen. Completing sets `pomos = max(pomos, estimate)`; toasts `Task complete. Nicely done.` /
+- [x] Edit task, Delete task (if it was active, the first remaining task becomes active, else none).
+- [ ] Partly (no toast, only the title is clickable). Click a task row = make it active (toast `Now focusing on “{title}”`). Active, not-done task is highlighted.
+- [ ] Partly (no toasts). Check button: done ⇄ reopen. Completing sets `pomos = max(pomos, estimate)`; toasts `Task complete. Nicely done.` /
       `Task reopened`.
-- [ ] Estimate dots (max 8) + `pomos/estimate` label; done tasks show `estimate/estimate`.
-- [ ] "Move checked tasks to bottom" (`check_to_bottom`, default on): stable sort by `done` on every render.
+- [ ] Partly (the label only, no dots). Estimate dots (max 8) + `pomos/estimate` label; done tasks show `estimate/estimate`.
+- [ ] Partly (the setting works, there is no Sort button). "Move checked tasks to bottom" (`check_to_bottom`, default on): stable sort by `done` on every render.
       Sort button: sort by `done`, then `id`.
-- [ ] Clear completed (see quirk Q1).
-- [ ] Empty state text: `A clear list makes room for good work.`
+- [x] Clear completed (see quirk Q1).
+- [x] Empty state text: `A clear list makes room for good work.`
 - [ ] Projects: add (unique, trimmed), remove (clears `project` on tasks using it). Shown in the same inline slot.
 - [ ] Templates: "Save template" in the task editor (needs a title; toast `Add a task name first` / `Template saved`);
       Templates dialog lists them with `Add` (creates a fresh task: new id, `pomos 0`, `done false`, becomes active).
       Empty text: `No templates saved. Save one from the task editor.`
-- [ ] Task/Template/Project/Notion dialogs and Settings/Report dialogs behave as in the reference: modal dialogs for
+- [ ] Partly (Settings, Report and the inline editor only, focus return not checked). Task/Template/Project/Notion dialogs and Settings/Report dialogs behave as in the reference: modal dialogs for
       settings/report/templates/notion, inline editor for task/projects. `Esc` closes. Focus returns to the opener.
 
 ## 3. Reports
 
-- [ ] "Last 7 days": today and the previous six local calendar days.
-- [ ] Stats: focus hours = `round(total_minutes / 60 * 10) / 10` + `h`; Pomodoros = number of focus records in range
+- [x] "Last 7 days": today and the previous six local calendar days.
+- [x] Stats: focus hours = `round(total_minutes / 60 * 10) / 10` + `h`; Pomodoros = number of focus records in range
       (so it stays right after duration changes); Tasks done = all done tasks.
-- [ ] Bar chart, one bar per day: height `max(2, minutes / max_minutes * 78)` %, label above `X.Yh` (empty if 0), weekday
+- [ ] Partly (no date in the header). Bar chart, one bar per day: height `max(2, minutes / max_minutes * 78)` %, label above `X.Yh` (empty if 0), weekday
       initials (first 2 letters) below. Header shows `LAST 7 DAYS` and today's short date; second header `Goal {n} / day`.
-- [ ] Note text under the chart (copy verbatim). Buttons: Download CSV, Clear history (no confirm), Close.
-- [ ] CSV: header `date,type,minutes,task`; every field double-quoted with `"` doubled; `\n` line breaks; default file name
+- [ ] Partly (no note text). Note text under the chart (copy verbatim). Buttons: Download CSV, Clear history (no confirm), Close.
+- [~] (No native save dialog: the file goes to the Downloads folder.) CSV: header `date,type,minutes,task`; every field double-quoted with `"` doubled; `\n` line breaks; default file name
       `pomofocus-report.csv`; native **save dialog**. (Quirk Q8: spreadsheet formula injection.)
 
 ## 4. Themes, appearance, wallpaper, dim
 
-- [ ] Built-in themes `[id, name, bg, bg2, accent]`:
+- [x] Built-in themes `[id, name, bg, bg2, accent]`:
       `tomato Tomato #a84336 #92392f #b84f40` · `ocean Tide #397782 #2d6570 #418b94` ·
       `forest Moss #52745b #3f6049 #5d8566` · `sand Ochre #9c7343 #806037 #a27b4a` · `rose Rose #a55068 #8c4057 #af536d`.
 - [ ] Custom themes: colour picker + name (≤ 16, default `Custom N`), max **12**, id `c{timestamp}`, only `#rrggbb`
@@ -88,13 +91,13 @@ GL, no fractional scaling, Linux only.
       mixed with black; accent = 90 % of it mixed with white.
 - [ ] Remove any theme (built-ins are hidden, customs deleted) except the last remaining one; `Restore built-in themes`.
       If the selected theme disappears, fall back to the first available.
-- [ ] Appearance: Light / Dark / Auto (follow OS, live). Dark palette = each theme colour mixed 24 % with `#0e0c0b`.
-- [ ] Background: radial gradient centred at 50 % / 7 % (`mix(bg 84% , white)` → `bg` at 50 % → `bg2`). Faint noise
+- [ ] Partly (Auto has not been checked against a live OS theme change). Appearance: Light / Dark / Auto (follow OS, live). Dark palette = each theme colour mixed 24 % with `#0e0c0b`.
+- [ ] Partly (simpler gradient, no noise). Background: radial gradient centred at 50 % / 7 % (`mix(bg 84% , white)` → `bg` at 50 % → `bg2`). Faint noise
       overlay (9 % overlay blend) in the reference; optional.
 - [ ] Wallpaper: choose an image → downscale to **max edge 1800 px**, store JPEG q ≈ 0.78 inside app data; drawn with
       `cover` under a veil (`#271b18aa`); removable at any time (button text `Choose image` / `Change`, `Remove`);
       toasts `Wallpaper saved on this device` / `Wallpaper removed` / `No wallpaper to remove`.
-- [ ] **Dim while focusing** (`dim_when_running`): only while the timer runs; veil `#211d1a88` (wallpaper) or
+- [ ] Partly (dim colours only, no veil or fade). **Dim while focusing** (`dim_when_running`): only while the timer runs; veil `#211d1a88` (wallpaper) or
       `#211d1a75` over the gradient; outer background `#080706`; smooth fade (~0.35 s). No visible seams/strips at the
       window edges (the reference had this bug class; see its `AGENTS.md`).
 - [ ] Avatar: round header button, click to pick an image, downscale to max edge 400 px, JPEG q ≈ 0.8; fallback shows an
@@ -121,14 +124,14 @@ GL, no fractional scaling, Linux only.
 
 - [ ] Desktop notification at session end, title `Pomofocus`, body `Focus session complete. Time for a break.` /
       `Break is over.` Setting `notification` (default on).
-- [ ] Window: default 900×820, minimum 380×560, remembers size, position (only if still on a connected display) and
+- [ ] Partly (default and minimum size only). Window: default 900×820, minimum 380×560, remembers size, position (only if still on a connected display) and
       maximised state. Saves are debounced (~400 ms) and atomic.
 - [ ] Single instance: a second launch focuses (and restores) the first window.
-- [ ] Shortcuts: `Space` start/pause (not while a dialog/inline editor is open, and not when a text field, select, button,
+- [ ] Partly (Space and Esc only). Shortcuts: `Space` start/pause (not while a dialog/inline editor is open, and not when a text field, select, button,
       link or radio has focus); `Esc` closes dialogs; `F11` fullscreen; `Ctrl/Cmd+Shift+T` always on top;
       `Ctrl/Cmd +/-/0` zoom (steps of 0.5 within ±3 — decision needed for a native UI, see Q10); `Ctrl+W` closes on
       Windows/Linux. macOS keeps a standard app menu.
-- [ ] App identity: Windows AppUserModelID `io.github.as-offical.pomofocus`; Linux WM_CLASS / app-id `pomofocus` with
+- [ ] Partly (Linux app id and desktop entry only). App identity: Windows AppUserModelID `io.github.as-offical.pomofocus`; Linux WM_CLASS / app-id `pomofocus` with
       `pomofocus.desktop`; macOS bundle id (to be chosen, keep the reverse-DNS above).
 
 ## 7. Settings dialog (all controls)
@@ -139,7 +142,7 @@ Appearance (Light/Dark/Auto), wallpaper, theme grid, add/remove custom theme · 
 `Reset all settings and erase tasks, projects, templates, wallpaper, profile picture, and report history?`).
 Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
-- [ ] All of the above, with the same defaults as `defaults` in `index.html`:
+- [ ] Partly (durations, interval, goal, five toggles, appearance and built-in themes). All of the above, with the same defaults as `defaults` in `index.html`:
       `appearance light, soundOn true, uiSounds true, volume .85, ringtone alarm-acapella, durations 25/5/15,
       autoBreak false, autoFocus false, ticking false, alarm true, notification true, goal 8, longInterval 4,
       checkToBottom true, autoCheck false, theme tomato, dimWhenRunning false`.
@@ -161,9 +164,9 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
 ## 9. Persistence and robustness
 
-- [ ] Reference state key `pomo-state` (JSON). New app: versioned JSON in the OS app-data dir, atomic write (temp +
+- [ ] Partly (atomic writes to three JSON files, no version number or debounce). Reference state key `pomo-state` (JSON). New app: versioned JSON in the OS app-data dir, atomic write (temp +
       rename), debounced saves (the reference saves ~250 ms after a change), forced save on start/exit.
-- [ ] Missing fields get defaults; non-array lists become `[]`; invalid custom themes are dropped; invalid JSON → defaults.
+- [ ] Partly (settings, timer and tasks load tolerantly, custom themes do not exist yet). Missing fields get defaults; non-array lists become `[]`; invalid custom themes are dropped; invalid JSON → defaults.
 - [ ] Custom ringtones: stored as files next to the state (not inside the JSON); wallpaper/avatar likewise.
 - [ ] One-time import of the Electron app's data: **optional**, not blocking (data lives in Chromium LevelDB/IndexedDB,
       so only feasible via an export; to be evaluated in milestone 2).
@@ -172,21 +175,21 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
 - [ ] Dialog semantics (`role=dialog`, labelled title, focus moved in and returned on close).
 - [ ] Toggles = switches; ringtone and appearance and theme groups = radio groups; timer has `role=timer`.
-- [ ] Every icon button has a label (`Reset timer`, `Skip to next`, `Mute all sounds`, `Manage projects`,
+- [ ] Partly (timer buttons, Settings, Report and the task checkbox). Every icon button has a label (`Reset timer`, `Skip to next`, `Mute all sounds`, `Manage projects`,
       `Import from Notion`, `Task templates`, `Sort tasks`, `Clear completed`, `Edit task`, `Mark complete` / `Reopen task`,
       `Change wallpaper`, `Choose profile picture`, `Close`).
-- [ ] Visible focus ring (2 px accent outline, white on the header) for every control.
+- [ ] Partly (painted timer buttons only, in the accent colour). Visible focus ring (2 px accent outline, white on the header) for every control.
 - [ ] Toolkit limits documented honestly in the README once the toolkit is chosen.
 
 ## 11. Assets, fonts, licences
 
-- [ ] `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
+- [ ] Partly (files are in the repo but unused, licence unchecked). `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
       **Sound licence is an open item in the reference** (`PLAN.md`); keep the same warning in the README.
-- [ ] Fonts: the reference loads **DM Sans** (UI), **DM Mono** (clock), **Fraunces** (display/titles) from Google Fonts at
+- [ ] Partly (bundled with OFL texts, not re-checked against upstream). Fonts: the reference loads **DM Sans** (UI), **DM Mono** (clock), **Fraunces** (display/titles) from Google Fonts at
       runtime. All three are published under the SIL OFL 1.1 on Google Fonts, which permits bundling; this must be
       re-verified against each family's upstream repository and the OFL text shipped with the binary. Remote fonts are not
       allowed in this app, so they get bundled.
-- [ ] Icons: the reference uses inline SVG symbols (line icons, 24×24, stroke 1.75) and a Notion logo SVG. Check the
+- [~] (Own line drawings, approximate. A plain "N" stands in for the Notion logo.) Icons: the reference uses inline SVG symbols (line icons, 24×24, stroke 1.75) and a Notion logo SVG. Check the
       origin/licence of each symbol before copying; otherwise redraw or use an MIT/ISC/Apache icon set.
 
 ## 12. Packaging parity (what the reference ships)

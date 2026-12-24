@@ -72,8 +72,8 @@ pub fn show(
                     });
                 });
                 // Q3: tag and due date are visible in the list.
-                if !t.tag.is_empty() || !t.due.is_empty() {
-                    ui.small(format!("{}  {}", t.tag, t.due));
+                if let Some(details) = t.details() {
+                    ui.small(details);
                 }
             });
     }

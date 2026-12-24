@@ -24,14 +24,14 @@ The goal is the same app, the same look and the same data privacy, with the bugs
 
 ## Status
 
-PomoFocusRS is at an early stage. Version 0.1.0 is the foundation, not the finished app.
+PomoFocusRS is at an early stage. The `main` branch has a working timer and tasks. The only release so far, 0.1.0, is older: its binary opens a window and nothing more. Build from source to try the current state.
 
 | | |
 | --- | --- |
-| Done | Cargo workspace, pinned toolchain, bundled fonts, CI on Linux, Windows and macOS, release builds, Arch package |
-| Next | Timer logic and settings in `pomofocus-core`, then the timer screen, tasks, reports, themes and sounds |
+| Working on `main` | Timer (three modes, skip, auto-start), tasks, a report for the last seven days with CSV export, a Settings dialog with light, dark, auto and five colour themes, state saved between launches |
+| Not built yet | Sound and notifications, projects, notes and templates, custom themes and wallpapers, window memory, single instance, Notion import, an accessibility pass |
 
-The 0.1.0 binary opens a native window and nothing more. The showcase and screenshots below show the PomoFocus interface this port is built to match. Progress against that target is tracked in [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
+Only the light theme at 900x820 has been compared with the original, by eye. Windows and macOS builds are compiled and tested by CI but have not been run by hand. The showcase and screenshots below show the original PomoFocus, which this port is built to match. Progress is tracked in [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
 
 ## Showcase
 

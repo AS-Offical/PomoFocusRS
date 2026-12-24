@@ -23,6 +23,7 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 - Fixed Q1: Clear completed removes finished tasks.
 - Fixed Q3: tag and due date are shown in the list.
 - Settings dialog: durations, long-break interval, daily goal, automation, appearance and the five built-in themes.
+- Fixed Q2: the Settings dialog has no premium banner or feature strip.
 
 ## Report (unreleased)
 
