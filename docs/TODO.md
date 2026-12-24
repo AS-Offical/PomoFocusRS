@@ -22,7 +22,8 @@ State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `P
 
 ## Visual match
 
-- Settings, Report and task rows share the card style now; match their layout to the original more closely.
+- Settings and task rows: match their layout to the original more closely.
+- Report: rebuilt to match; check dark, dim and the narrow window.
 - Logo and session line font.
 - Icons are hand drawn. Find the source and licence of the original's icons.
 - Compare dark, dim and the narrow window with `reference/`.

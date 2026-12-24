@@ -5,6 +5,7 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 
 ## Unreleased
 
+- The Report dialog now follows the original's layout, with the date, stat tiles and note text.
 - Core: timestamp-based timer, modes, pause, resume, reset, skip, auto-start, session accounting, long-break cycle,
   settings with defaults and clamping, tolerant JSON loading. No UI yet.
 - Q9 fixed: focus, short and long durations are clamped to 180, 60 and 90 minutes.

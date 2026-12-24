@@ -75,9 +75,9 @@ GL, no fractional scaling, Linux only.
 - [x] "Last 7 days": today and the previous six local calendar days.
 - [x] Stats: focus hours = `round(total_minutes / 60 * 10) / 10` + `h`; Pomodoros = number of focus records in range
       (so it stays right after duration changes); Tasks done = all done tasks.
-- [ ] Partly (no date in the header). Bar chart, one bar per day: height `max(2, minutes / max_minutes * 78)` %, label above `X.Yh` (empty if 0), weekday
+- [x] Bar chart, one bar per day: height `max(2, minutes / max_minutes * 78)` %, label above `X.Yh` (empty if 0), weekday
       initials (first 2 letters) below. Header shows `LAST 7 DAYS` and today's short date; second header `Goal {n} / day`.
-- [ ] Partly (no note text). Note text under the chart (copy verbatim). Buttons: Download CSV, Clear history (no confirm), Close.
+- [x] Note text under the chart (copy verbatim). Buttons: Download CSV, Clear history (no confirm), Close.
 - [~] (No native save dialog: the file goes to the Downloads folder.) CSV: header `date,type,minutes,task`; every field double-quoted with `"` doubled; `\n` line breaks; default file name
       `pomofocus-report.csv`; native **save dialog**. (Quirk Q8: spreadsheet formula injection.)
 

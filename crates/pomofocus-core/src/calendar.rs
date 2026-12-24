@@ -59,6 +59,14 @@ impl Date {
         }
     }
 
+    pub fn short(self) -> String {
+        const NAMES: [&str; 12] = [
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ];
+        let index = (self.month.clamp(1, 12) - 1) as usize;
+        format!("{} {}", NAMES[index], self.day)
+    }
+
     pub fn iso(self) -> String {
         format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
     }
@@ -160,5 +168,11 @@ mod tests {
         assert_eq!(Date::parse("2027-02-29"), None);
         assert_eq!(Date::parse("+027-02-01"), None);
         assert_eq!(Date::parse("2027-2-01"), None);
+    }
+
+    #[test]
+    fn short_date() {
+        let date = Date::parse("2026-12-04").map(Date::short);
+        assert_eq!(date.as_deref(), Some("Dec 4"));
     }
 }

@@ -4,6 +4,10 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Visual match: rebuilt the Report dialog from the original's markup (title and close button, date, three stat tiles,
+  rounded bars, note text, primary Close button). Added `Date::short` with a test. Screenshotted on Linux under a virtual
+  display at 900 wide, light theme, with sample history. Dark, dim and narrow were not looked at, and the buttons were
+  not clicked. Settings and task layouts from an earlier session were never committed and still need doing.
 - Accessibility pass (new `app/src/focus.rs` with a test): dialog focus in and out, focus rings, Tab order, spoken names.
   Also stopped persisting egui memory, which had reopened the page partly scrolled. Keyboard use of Report and Settings
   was checked under a virtual display. No screen reader was run.
