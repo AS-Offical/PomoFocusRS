@@ -27,6 +27,8 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 - Window size, position and maximised state are remembered. A second launch brings the first window forward. F11 full
   screen, Ctrl/Cmd+Shift+T always on top, Ctrl/Cmd+W closes.
 
+- Notion import. It talks to api.notion.com directly, over HTTPS, only when the import button is pressed.
+
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.

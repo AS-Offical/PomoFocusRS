@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Built the Notion import with `ureq` and rustls (adds `ring`, ISC/Apache, and `webpki-roots`, CDLA-Permissive-2.0).
+  Mapping and input checks have tests; fmt, clippy and tests passed on Linux. No request was sent to Notion, so the
+  import is untested against the real service.
 - Built window memory (eframe `persistence`), single instance (lock file, no socket) and window shortcuts. A full disk in
   the build sandbox stopped one test run; after cleaning, fmt, clippy and tests passed on Linux. None of the window
   behaviour was tried by hand. The second-launch focus may be ignored by some window managers.

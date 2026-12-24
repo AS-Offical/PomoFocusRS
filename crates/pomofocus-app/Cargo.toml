@@ -25,3 +25,4 @@ nanomp3 = "0.2.0"
 hound = "3"
 rfd = "0.18"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }

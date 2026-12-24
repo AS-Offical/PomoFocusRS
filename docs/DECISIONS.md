@@ -40,3 +40,8 @@ before it is dropped.
 
 `rfd` (MIT) gives the native file dialog. On Linux it needs a desktop portal at run time. `hound` (Apache-2.0) reads WAV.
 OGG and M4A are not supported yet: each needs another decoder whose licence has to be checked first.
+
+## Notion requests: ureq with rustls
+
+No system TLS library is needed. `webpki-roots` (the certificate list) is CDLA-Permissive-2.0, a permissive data
+licence. The request runs on its own thread so the window stays responsive.

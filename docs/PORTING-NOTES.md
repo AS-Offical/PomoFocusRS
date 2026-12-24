@@ -149,16 +149,16 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
 ## 8. Notion import (the only network feature)
 
-- [ ] Dialog fields: integration token (password), data source / database ID; token is never persisted; cleared when the
+- [~] (Not tried against Notion.) Dialog fields: integration token (password), data source / database ID; token is never persisted; cleared when the
       dialog closes.
-- [ ] Request shape from `core.js`: `GET https://api.notion.com/v1/databases/{id}` with `Authorization: Bearer`,
+- [~] (Not tried against Notion.) Request shape from `core.js`: `GET https://api.notion.com/v1/databases/{id}` with `Authorization: Bearer`,
       `Notion-Version: 2026-03-11`; source id = `data_sources[0].id` or the given id; then up to **5** pages of
       `POST /v1/data_sources/{sourceId}/query` following `next_cursor` while `has_more`.
-- [ ] Body limit **12 000 bytes** (HTTP 413 `Request too large.` in the browser build; here: reject oversized input with the
+- [~] (Not tried against Notion.) Body limit **12 000 bytes** (HTTP 413 `Request too large.` in the browser build; here: reject oversized input with the
       same text). Missing input → `Add your Notion integration token and data source ID.` API errors surface Notion's
       `message`, else `Notion could not read that database. Check the token, ID, and sharing permissions.` /
       `Notion could not query that database.`; anything else `Could not connect to Notion.`
-- [ ] Import mapping: title = joined `plain_text` of the first `title` property (skip empty); project = first `select`
+- [~] (Not tried against Notion.) Import mapping: title = joined `plain_text` of the first `title` property (skip empty); project = first `select`
       value (added to `projects` if new); skip rows whose `source_id` already exists; new tasks: `note "Imported from
       Notion"`, `estimate 1`, `pomos 0`, `done false`. Status text `Imported N task(s).`, dialog closes after ~0.9 s.
 

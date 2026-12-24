@@ -16,7 +16,7 @@ State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `P
   through them by hand.
 - Themes and pictures: try them by hand. Other picture formats than PNG and JPEG.
 - Window: try memory, single instance and shortcuts by hand on each OS.
-- Notion import.
+- Notion import: try it with a real integration token and database.
 - Accessibility pass: dialog focus, labels on every icon button, focus ring everywhere, keyboard use.
 
 ## Visual match

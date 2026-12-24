@@ -3,6 +3,7 @@
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
 pub mod lossy;
+pub mod notion;
 pub mod report;
 pub mod reset;
 pub mod ringtone;

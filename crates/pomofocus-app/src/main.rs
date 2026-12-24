@@ -5,6 +5,7 @@ mod audio;
 mod chrome;
 mod images;
 mod instance;
+mod notion_ui;
 mod report_ui;
 mod settings_ui;
 mod store;
@@ -152,6 +153,7 @@ struct App {
     view: tasks_ui::View,
     audio: audio::Audio,
     clearing: bool,
+    notion: Option<notion_ui::Notion>,
     on_top: bool,
     wallpaper: Option<egui::TextureHandle>,
     avatar: Option<egui::TextureHandle>,
@@ -244,6 +246,7 @@ impl App {
                 self.dirty = true;
             }
             Some("more") => self.clearing = true,
+            Some("notion") => self.notion = Some(notion_ui::Notion::default()),
             _ => {}
         }
         let card = Rect::from_min_size(
@@ -313,7 +316,7 @@ impl App {
             "START"
         };
         let space = ui.memory(|m| m.focused().is_none())
-            && !(self.settings_open || self.report_open || self.clearing)
+            && !(self.settings_open || self.report_open || self.clearing || self.notion.is_some())
             && self.view.draft.is_none()
             && ui.input(|i| i.key_pressed(egui::Key::Space));
         if button(ui, start, "Start or pause", p.accent) || space {
@@ -437,6 +440,14 @@ impl eframe::App for App {
                     });
                 });
         });
+        if let Some(state) = &mut self.notion {
+            let (open, added) = notion_ui::show(ui.ctx(), state, &mut self.tasks);
+            self.dirty |= added;
+            if !open {
+                // Dropping the state also drops the token.
+                self.notion = None;
+            }
+        }
         if self.clearing {
             if !self.tasks.items.iter().any(|t| t.done) {
                 self.view
@@ -580,6 +591,7 @@ fn main() -> eframe::Result {
                 tasks,
                 view: tasks_ui::View::default(),
                 clearing: false,
+                notion: None,
                 on_top: false,
                 wallpaper: images::load(&cc.egui_ctx, images::WALLPAPER),
                 avatar: images::load(&cc.egui_ctx, images::AVATAR),

@@ -14,6 +14,8 @@ pub struct Task {
     pub done: bool,
     pub project: String,
     pub note: String,
+    /// Notion page id of an imported task.
+    pub source_id: String,
 }
 
 impl Task {

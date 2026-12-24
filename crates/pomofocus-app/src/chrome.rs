@@ -260,12 +260,12 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
     {
         let c = pos2(mid + half - 22.0 - 48.0 * i as f32, y);
         pill(ui, c, 40.0);
-        // Notion import is not built yet.
         let title = match name {
             "more" => Some("Clear completed tasks"),
             "sort" => Some("Sort tasks"),
             "templates" => Some("Task templates"),
             "grid" => Some("Projects"),
+            "notion" => Some("Import from Notion"),
             _ => None,
         };
         if let Some(title) = title {
