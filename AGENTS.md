@@ -22,6 +22,7 @@ templates, custom themes, wallpapers and the Notion import are not built. `docs/
 | `assets/` | `fonts/` (DM Sans, DM Mono, Fraunces, OFL texts), `icon.png` (1024 px master), `sounds/` |
 | `packaging/` | `arch/` (PKGBUILD, desktop entry) and `icons/hicolor/` (16 to 512 px, generated from `assets/icon.png`) |
 | `docs/PORTING-NOTES.md` | Feature checklist with exact numbers, strings and defaults taken from the original, and the list of reference quirks (Q1 to Q14) with the decisions made |
+| `docs/TODO.md` | What is left to do |
 | `docs/DECISIONS.md` | Why each technology was chosen. Add an entry when you make a lasting decision. |
 | `docs/reference/` | Captures and computed styles from the original app, the visual ground truth |
 | `prototypes/` | Toolkit experiments. Not part of the workspace and not built by CI. |
