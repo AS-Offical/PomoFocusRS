@@ -20,6 +20,16 @@ pub fn ringtone_or_default(id: &str) -> &'static str {
         .0
 }
 
+/// The chosen ringtone, built in or the user's own. A missing one falls back to the first built-in.
+pub fn selected(settings: &Settings) -> &str {
+    let id = settings.ringtone.as_str();
+    if settings.custom_ringtones.iter().any(|c| c.id == id) {
+        id
+    } else {
+        ringtone_or_default(id)
+    }
+}
+
 /// Master volume after mute. Zero means nothing should be played.
 pub fn gain(settings: &Settings) -> f32 {
     if settings.sound_on {
@@ -57,6 +67,20 @@ mod tests {
     fn unknown_ringtone_falls_back() {
         assert_eq!(ringtone_or_default("alarm-boom"), "alarm-boom");
         assert_eq!(ringtone_or_default("custom:1"), "alarm-acapella");
+    }
+
+    #[test]
+    fn a_removed_custom_ringtone_falls_back() {
+        let mut s = Settings {
+            ringtone: "custom-1.wav".into(),
+            ..Settings::default()
+        };
+        assert_eq!(selected(&s), "alarm-acapella");
+        s.custom_ringtones.push(crate::ringtone::Custom {
+            id: "custom-1.wav".into(),
+            name: "Mine".into(),
+        });
+        assert_eq!(selected(&s), "custom-1.wav");
     }
 
     #[test]

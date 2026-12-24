@@ -35,3 +35,8 @@ before it is dropped.
   rodio's own MP3 feature was not used because it depends on `symphonia`, which is MPL-2.0.
 - Notifications use `notify-rust` (MIT or Apache-2.0).
 - Linux builds need ALSA (`libasound2-dev` on Debian, `alsa-lib` on Arch).
+
+## Ringtones: rfd and hound
+
+`rfd` (MIT) gives the native file dialog. On Linux it needs a desktop portal at run time. `hound` (Apache-2.0) reads WAV.
+OGG and M4A are not supported yet: each needs another decoder whose licence has to be checked first.

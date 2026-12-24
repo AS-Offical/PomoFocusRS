@@ -6,8 +6,7 @@ use crate::{tasks::TaskList, Settings, TimerState};
 pub const CONFIRM: &str = "Reset all settings and erase tasks, projects, templates, wallpaper, \
 profile picture, and report history?";
 
-/// Fresh state for a full reset. Custom ringtones are not built yet. When they are, the reset
-/// must delete them too (quirk Q4).
+/// Fresh state for a full reset. The app must also delete the ringtone files (quirk Q4).
 pub fn fresh() -> (Settings, TimerState, TaskList) {
     let settings = Settings::default();
     let timer = TimerState::new(&settings);

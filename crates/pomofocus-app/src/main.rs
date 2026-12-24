@@ -296,7 +296,7 @@ impl eframe::App for App {
             }
             if done.play_alarm {
                 self.audio
-                    .alarm(&self.settings.ringtone, sound::gain(&self.settings));
+                    .alarm(sound::selected(&self.settings), sound::gain(&self.settings));
             }
             if done.notify {
                 notify(sound::notification_body(done.finished));
@@ -355,7 +355,7 @@ impl eframe::App for App {
             let result = settings_ui::show(ui.ctx(), &mut self.settings);
             self.settings_open = result.open;
             if let Some(id) = result.preview {
-                self.audio.alarm(id, sound::gain(&self.settings));
+                self.audio.alarm(&id, sound::gain(&self.settings));
             }
             if result.volume_released {
                 self.audio.click(sound::gain(&self.settings));
@@ -366,6 +366,7 @@ impl eframe::App for App {
                 self.dirty = true;
             }
             if result.reset {
+                store::remove_all_ringtones();
                 (self.settings, self.timer, self.tasks) = pomofocus_core::reset::fresh();
                 self.draft = None;
                 self.export_note = None;

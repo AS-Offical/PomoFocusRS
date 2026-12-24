@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Added custom ringtones (MP3 and WAV): pick, check, copy to the data folder, play, remove, delete on Restore defaults.
+  New `core/src/ringtone.rs`. Added `rfd` 0.18 (MIT) and `hound` 3 (Apache-2.0). fmt, clippy and tests passed on Linux.
+  The file dialog, adding, removing and playback were not tried in the running app. There is no test for the file deletion.
 - Added this log and the rule in `AGENTS.md` to keep it.
 - `cf6c6dd`: added Restore defaults to Settings, with an inline confirmation. New `core/src/reset.rs` and test. Updated the
   changelog, porting checklist and TODO. Set up Rust 1.100.1 and `libasound2-dev`; fmt, clippy and tests passed on Linux.

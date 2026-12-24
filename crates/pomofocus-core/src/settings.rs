@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::lossy::from_json_lossy;
-use crate::Mode;
+use crate::{ringtone::Custom, Mode};
 
 pub const FOCUS_MAX: u32 = 180;
 pub const SHORT_MAX: u32 = 60;
@@ -30,6 +30,7 @@ pub struct Settings {
     pub ui_sounds: bool,
     pub volume: f32,
     pub ringtone: String,
+    pub custom_ringtones: Vec<Custom>,
     pub focus_mins: u32,
     pub short_mins: u32,
     pub long_mins: u32,
@@ -54,6 +55,7 @@ impl Default for Settings {
             ui_sounds: true,
             volume: 0.85,
             ringtone: "alarm-acapella".into(),
+            custom_ringtones: Vec::new(),
             focus_mins: 25,
             short_mins: 5,
             long_mins: 15,
@@ -104,6 +106,8 @@ impl Settings {
         if self.ringtone.trim().is_empty() {
             self.ringtone = defaults.ringtone;
         }
+        self.custom_ringtones
+            .retain(|c| crate::ringtone::valid_id(&c.id));
         if self.theme.trim().is_empty() {
             self.theme = defaults.theme;
         }

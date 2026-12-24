@@ -113,7 +113,7 @@ GL, no fractional scaling, Linux only.
 - [ ] Partly (buttons and checkboxes, ringtone choices excluded; not heard on real hardware). Button sounds (`ui_sounds`, default on): click on every enabled button except the ringtone preview buttons.
       Releasing the volume slider plays a click.
 - [ ] Partly (no separate preview button per row). Ringtone list: radio group, preview button per row, selecting a row selects *and* plays it.
-- [ ] Custom ringtone: file ≤ **3 MB**, must decode, duration ≤ **60 s** (error strings in `audio.js`), name = file name
+- [ ] Partly (MP3 and WAV only, not tried on a desktop). Custom ringtone: file ≤ **3 MB**, must decode, duration ≤ **60 s** (error strings in `audio.js`), name = file name
       without extension, ≤ 40 chars; add selects and plays it; removable (`Ringtone removed`). If the selected ringtone no
       longer exists fall back to the first built-in.
 - [ ] Partly (built, not heard on real audio hardware). Alarm plays **once**; any key press or pointer press stops it.
@@ -142,7 +142,7 @@ Appearance (Light/Dark/Auto), wallpaper, theme grid, add/remove custom theme · 
 `Reset all settings and erase tasks, projects, templates, wallpaper, profile picture, and report history?`).
 Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
-- [ ] Partly (no custom ringtones, wallpaper or custom themes). All of the above, with the same defaults as `defaults` in `index.html`:
+- [ ] Partly (no wallpaper or custom themes). All of the above, with the same defaults as `defaults` in `index.html`:
       `appearance light, soundOn true, uiSounds true, volume .85, ringtone alarm-acapella, durations 25/5/15,
       autoBreak false, autoFocus false, ticking false, alarm true, notification true, goal 8, longInterval 4,
       checkToBottom true, autoCheck false, theme tomato, dimWhenRunning false`.
@@ -167,7 +167,7 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 - [ ] Partly (atomic writes to three JSON files, no version number or debounce). Reference state key `pomo-state` (JSON). New app: versioned JSON in the OS app-data dir, atomic write (temp +
       rename), debounced saves (the reference saves ~250 ms after a change), forced save on start/exit.
 - [ ] Partly (settings, timer and tasks load tolerantly, custom themes do not exist yet). Missing fields get defaults; non-array lists become `[]`; invalid custom themes are dropped; invalid JSON → defaults.
-- [ ] Custom ringtones: stored as files next to the state (not inside the JSON); wallpaper/avatar likewise.
+- [~] (Ringtones only.) Custom ringtones: stored as files next to the state (not inside the JSON); wallpaper/avatar likewise.
 - [ ] One-time import of the Electron app's data: **optional**, not blocking (data lives in Chromium LevelDB/IndexedDB,
       so only feasible via an export; to be evaluated in milestone 2).
 

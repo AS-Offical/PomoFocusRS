@@ -22,3 +22,5 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 notify-rust = "4"
 rodio = { version = "0.23.0", default-features = false, features = ["playback"] }
 nanomp3 = "0.2.0"
+hound = "3"
+rfd = "0.18"

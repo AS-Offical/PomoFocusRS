@@ -15,6 +15,9 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 
 - Restore defaults in Settings asks for confirmation inside the dialog, then erases settings, timer, tasks and history.
 
+- Custom ringtones: MP3 or WAV, up to 3 MB and 60 seconds. The original also accepted other formats.
+- Q4 fixed: Restore defaults also deletes custom ringtones.
+
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.

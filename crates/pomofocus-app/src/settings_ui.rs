@@ -1,4 +1,4 @@
-//! Settings dialog. Custom ringtones are not built yet.
+//! Settings dialog.
 
 use eframe::egui::{self, Color32, Slider};
 use pomofocus_core::{reset, settings, sound, Appearance, Settings};
@@ -21,7 +21,7 @@ pub struct Response {
     /// False once the dialog should close.
     pub open: bool,
     /// A ringtone to play now.
-    pub preview: Option<&'static str>,
+    pub preview: Option<String>,
     pub volume_released: bool,
     /// The user confirmed "Restore defaults".
     pub reset: bool,
@@ -63,16 +63,55 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
                 ui.checkbox(&mut s.ui_sounds, "Button sounds");
                 let volume = ui.add(Slider::new(&mut s.volume, 0.0..=1.0).text("Volume"));
                 volume_released = volume.drag_stopped();
-                let current = sound::ringtone_or_default(&s.ringtone);
+                let current = sound::selected(s).to_owned();
                 ui.horizontal_wrapped(|ui| {
                     for (id, name) in sound::RINGTONES {
                         // Choosing a ringtone also plays it.
                         if ui.radio(current == id, name).clicked() {
                             s.ringtone = id.into();
-                            preview = Some(id);
+                            preview = Some(id.into());
                         }
                     }
                 });
+                let mut removed = None;
+                for custom in &s.custom_ringtones {
+                    ui.horizontal(|ui| {
+                        if ui.radio(current == custom.id, &custom.name).clicked() {
+                            s.ringtone.clone_from(&custom.id);
+                            preview = Some(custom.id.clone());
+                        }
+                        if ui.button("Remove").clicked() {
+                            removed = Some(custom.id.clone());
+                        }
+                    });
+                }
+                let note_id = egui::Id::unique("ringtone-note");
+                if let Some(id) = removed {
+                    crate::store::remove_ringtone(&id);
+                    s.custom_ringtones.retain(|c| c.id != id);
+                    ui.data_mut(|d| d.insert_temp(note_id, "Ringtone removed"));
+                }
+                if ui.button("Add your own (mp3 or wav)").clicked() {
+                    let picked = rfd::FileDialog::new()
+                        .add_filter("Audio", &["mp3", "wav"])
+                        .pick_file();
+                    if let Some(path) = picked {
+                        let now = chrono::Utc::now().timestamp_millis();
+                        let note = match crate::store::add_ringtone(&path, now) {
+                            Ok(custom) => {
+                                s.ringtone.clone_from(&custom.id);
+                                preview = Some(custom.id.clone());
+                                s.custom_ringtones.push(custom);
+                                "Ringtone added"
+                            }
+                            Err(message) => message,
+                        };
+                        ui.data_mut(|d| d.insert_temp(note_id, note));
+                    }
+                }
+                if let Some(note) = ui.data(|d| d.get_temp::<&'static str>(note_id)) {
+                    ui.label(note);
+                }
                 if !s.sound_on {
                     ui.label("Sounds are muted. Use the speaker icon in the header to unmute.");
                 }
