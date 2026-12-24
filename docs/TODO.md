@@ -1,10 +1,10 @@
 # What is left
 
-State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `PORTING-NOTES.md`.
+State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `PORTING-NOTES.md`.
 
 ## Check first
 
-- macOS CI has not run for `cf6c6dd` onwards (no runner available). Check the run for `6ec036f`.
+- CI passed on all three systems for `eb0af53`.
 - Click through Restore defaults in the running app.
 - Confirm that the Release workflow no longer produces a `pomofocus-debug` Arch package. The build log has not been read.
 - Sounds and notifications have not been heard or seen on a real desktop on any OS.

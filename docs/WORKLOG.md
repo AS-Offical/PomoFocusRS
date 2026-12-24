@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Wrote `docs/HANDOFF.md`. CI passed on all three systems for `e7aa0db`, `ff3f3a0` and `eb0af53`; the `e95180b` macOS job
+  was never picked up by a runner.
 - Visual match: dialogs, inputs and task rows now use the card palette and DM Sans, plus a card shadow and focus outline.
   Settings and the timer were screenshotted under a virtual display at 900 wide, light theme.
 - Built the Notion import with `ureq` and rustls (adds `ring`, ISC/Apache, and `webpki-roots`, CDLA-Permissive-2.0).
