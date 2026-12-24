@@ -1,5 +1,6 @@
 //! Task list and its rules.
 
+use crate::calendar::Date;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,26 +41,7 @@ pub struct TaskList {
 
 /// True for an empty string or a real calendar date written as YYYY-MM-DD.
 pub fn valid_due(due: &str) -> bool {
-    if due.is_empty() {
-        return true;
-    }
-    let parts: Vec<&str> = due.split('-').collect();
-    let [y, m, d] = parts[..] else { return false };
-    if (y.len(), m.len(), d.len()) != (4, 2, 2) {
-        return false;
-    }
-    let (Ok(y), Ok(m), Ok(d)) = (y.parse::<u32>(), m.parse::<u32>(), d.parse::<u32>()) else {
-        return false;
-    };
-    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
-    let days = match m {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        2 => 28,
-        _ => return false,
-    };
-    (1..=days).contains(&d)
+    due.is_empty() || Date::parse(due).is_some()
 }
 
 impl TaskList {

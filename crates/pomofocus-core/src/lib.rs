@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #![cfg_attr(test, allow(clippy::expect_used, clippy::unwrap_used))]
 
+pub mod calendar;
 pub mod lossy;
 pub mod m4a;
 pub mod notion;

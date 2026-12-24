@@ -12,7 +12,9 @@ mod store;
 mod tasks_ui;
 
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontFamily, FontId, Rect, Stroke, Ui};
-use pomofocus_core::{sound, timer::format_clock, Appearance, Mode, Settings, TimerState};
+use pomofocus_core::{
+    calendar::Date, sound, timer::format_clock, Appearance, Mode, Settings, TimerState,
+};
 
 const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
@@ -477,8 +479,9 @@ impl eframe::App for App {
                         ui.vertical(|ui| {
                             ui.set_width(width);
                             let bottom = self.settings.check_to_bottom;
+                            let today = Date::parse(&day);
                             self.dirty |=
-                                tasks_ui::show(ui, &mut self.tasks, &mut self.view, bottom);
+                                tasks_ui::show(ui, &mut self.tasks, &mut self.view, bottom, today);
                             ui.add_space(30.0);
                         });
                     });

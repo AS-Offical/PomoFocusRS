@@ -15,6 +15,7 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 
 - Restore defaults in Settings asks for confirmation inside the dialog, then erases settings, timer, tasks and history.
 
+- A calendar picks the task due date. The date can still be typed. Weeks start on Monday.
 - Custom ringtones: MP3, WAV, OGG (Vorbis) or M4A (AAC-LC), up to 3 MB and 60 seconds. The original accepted whatever
   the browser engine could play, so Opus, FLAC and HE-AAC files work there and not here.
 - Q4 fixed: Restore defaults also deletes custom ringtones.

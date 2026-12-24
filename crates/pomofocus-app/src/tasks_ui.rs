@@ -1,7 +1,10 @@
 //! Task rows and the inline editor.
 
 use eframe::egui::{self, Color32, RichText, Ui};
-use pomofocus_core::tasks::{valid_due, Task, TaskList};
+use pomofocus_core::{
+    calendar::{self, Date, Month},
+    tasks::{valid_due, Task, TaskList},
+};
 
 /// State of the task area that is not saved.
 #[derive(Default)]
@@ -31,9 +34,85 @@ impl View {
     }
 }
 
+/// A button that opens a month calendar and writes the chosen day into `due`.
+fn due_picker(ui: &mut Ui, due: &mut String, today: Option<Date>) {
+    let button = ui.button("Calendar");
+    let shown = egui::Id::unique("calendar-month");
+    if button.clicked() {
+        let start = Date::parse(due.trim()).or(today);
+        ui.data_mut(|d| d.insert_temp(shown, start.map(Date::month)));
+    }
+    egui::Popup::menu(&button)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            let Some(mut month) = ui.data(|d| d.get_temp::<Option<Month>>(shown).flatten()) else {
+                return;
+            };
+            ui.set_width(7.0 * 32.0 + 6.0 * ui.spacing().item_spacing.x);
+            ui.horizontal(|ui| {
+                if named(ui.button("<"), "Previous month").clicked() {
+                    month = month.previous();
+                }
+                ui.label(month.title());
+                if named(ui.button(">"), "Next month").clicked() {
+                    month = month.next();
+                }
+            });
+            let chosen = Date::parse(due.trim());
+            egui::Grid::new("calendar")
+                .min_col_width(32.0)
+                .show(ui, |ui| {
+                    for name in calendar::WEEKDAYS {
+                        ui.label(name);
+                    }
+                    ui.end_row();
+                    let lead = month.lead();
+                    for cell in 0..lead + month.days() {
+                        if cell < lead {
+                            ui.label("");
+                        } else {
+                            let date = month.date(cell - lead + 1);
+                            let mut label = RichText::new(date.day.to_string());
+                            if Some(date) == today {
+                                label = label.strong().underline();
+                            }
+                            let day = egui::Button::selectable(chosen == Some(date), label)
+                                .min_size(egui::vec2(32.0, 28.0));
+                            if named(ui.add(day), &date.iso()).clicked() {
+                                *due = date.iso();
+                                ui.close();
+                            }
+                        }
+                        if cell % 7 == 6 {
+                            ui.end_row();
+                        }
+                    }
+                });
+            if ui.button("No due date").clicked() {
+                due.clear();
+                ui.close();
+            }
+            ui.data_mut(|d| d.insert_temp(shown, Some(month)));
+        });
+}
+
+/// Gives a button whose text says little a full name for screen readers.
+fn named(response: egui::Response, name: &str) -> egui::Response {
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    response
+}
+
 /// Returns true when the list changed.
-pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: bool) -> bool {
+pub fn show(
+    ui: &mut Ui,
+    list: &mut TaskList,
+    view: &mut View,
+    check_to_bottom: bool,
+    today: Option<Date>,
+) -> bool {
     let before = list.clone();
+    // Read before the calendar handles Esc, so one press closes only the calendar.
+    let popup_open = egui::Popup::is_any_open(ui.ctx());
     let mut notice: Option<String> = None;
     panels(ui, list, view, &mut notice);
     let draft = &mut view.draft;
@@ -129,18 +208,31 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
             .inner_margin(14)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                for (value, hint) in [
-                    (&mut task.title, "What are you working on?"),
-                    (&mut task.tag, "Tag"),
-                    (&mut task.due, "Due date (YYYY-MM-DD)"),
-                    (&mut task.note, "Notes: a small next step"),
-                ] {
+                let field = |ui: &mut Ui, value: &mut String, hint: &str, width: f32| {
                     ui.add(
                         egui::TextEdit::singleline(value)
                             .hint_text(hint)
-                            .desired_width(f32::INFINITY),
+                            .desired_width(width),
                     );
-                }
+                };
+                field(
+                    ui,
+                    &mut task.title,
+                    "What are you working on?",
+                    f32::INFINITY,
+                );
+                field(ui, &mut task.tag, "Tag", f32::INFINITY);
+                ui.horizontal(|ui| {
+                    let width = ui.available_width() - 100.0;
+                    field(ui, &mut task.due, "Due date (YYYY-MM-DD)", width);
+                    due_picker(ui, &mut task.due, today);
+                });
+                field(
+                    ui,
+                    &mut task.note,
+                    "Notes: a small next step",
+                    f32::INFINITY,
+                );
                 let chosen = if task.project.is_empty() {
                     "No project"
                 } else {
@@ -191,7 +283,7 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
             ..Task::default()
         });
     }
-    if close || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+    if close || (!popup_open && ui.input(|i| i.key_pressed(egui::Key::Escape))) {
         *draft = None;
     }
     if let Some(message) = notice {

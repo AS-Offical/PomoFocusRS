@@ -52,7 +52,7 @@ GL, no fractional scaling, Linux only.
 - [~] (No Notion source id yet.) Task fields: `id`, `title` (≤ 100), `project`, `note`, `estimate` (1–8 in the form), `tag`, `due` (date), `pomos`,
       `done`, optional `source_id` (Notion). IDs are millisecond timestamps in the reference; any unique id is fine as long as
       old data imports.
-- [ ] Partly (the due date is typed text). Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
+- [x] (The date picker is a calendar popup; the date can also be typed.) Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
       date picker)**. New task becomes the **active task**.
 - [x] Edit task, Delete task (if it was active, the first remaining task becomes active, else none).
 - [ ] Partly (only the title is clickable). Click a task row = make it active (toast `Now focusing on “{title}”`). Active, not-done task is highlighted.
