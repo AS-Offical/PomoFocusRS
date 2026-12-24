@@ -75,6 +75,19 @@ pub fn icon(ui: &Ui, c: Pos2, name: &str, color: Color32) {
             ],
             &[(4., -3.), (5., 0.), (4., 3.)],
         ],
+        "mute" => &[
+            &[
+                (-8., -3.),
+                (-4., -3.),
+                (0., -7.),
+                (0., 7.),
+                (-4., 3.),
+                (-8., 3.),
+                (-8., -3.),
+            ],
+            &[(3., -3.), (8., 3.)],
+            &[(8., -3.), (3., 3.)],
+        ],
         "grid" => &[
             &[(-7., -7.), (-2., -7.), (-2., -2.), (-7., -2.), (-7., -7.)],
             &[(2., -7.), (7., -7.), (7., -2.), (2., -2.), (2., -7.)],
@@ -110,8 +123,14 @@ fn pill(ui: &Ui, c: Pos2, width: f32) {
         .rect(r, 20.0, FILL, Stroke::new(1.0, LINE), StrokeKind::Inside);
 }
 
-/// Returns (settings clicked, report clicked).
-pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> (bool, bool) {
+#[derive(Default)]
+pub struct HeaderClicks {
+    pub settings: bool,
+    pub report: bool,
+    pub sound: bool,
+}
+
+pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32, sound_on: bool) -> HeaderClicks {
     let half = (width - 20.0).min(600.0) / 2.0;
     let (left, right) = (mid - half, mid + half);
     ui.painter().circle_filled(
@@ -128,7 +147,7 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> (bool, bool) {
         -0.5,
     );
     let wide = width >= 600.0;
-    let (mut open_settings, mut open_report) = (false, false);
+    let mut clicks = HeaderClicks::default();
     let mut x = right;
     // Q5: no hard-coded initial in the avatar circle.
     for (name, label, w) in [
@@ -141,21 +160,23 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> (bool, bool) {
         let w = if wide { w } else { 40.0 };
         let c = pos2(x - w / 2.0, y);
         pill(ui, c, w);
-        if name == "settings" || name == "report" {
+        let title = match name {
+            "settings" => Some("Settings"),
+            "report" => Some("Report"),
+            "sound" if sound_on => Some("Mute all sounds"),
+            "sound" => Some("Unmute sounds"),
+            _ => None,
+        };
+        if let Some(title) = title {
             let r = Rect::from_center_size(c, vec2(w, 40.0));
             let hit = ui.interact(r, ui.scope_id().with(name), eframe::egui::Sense::click());
-            let title = if name == "settings" {
-                "Settings"
-            } else {
-                "Report"
-            };
             hit.widget_info(|| {
                 eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, title)
             });
-            if name == "settings" {
-                open_settings = hit.clicked();
-            } else {
-                open_report = hit.clicked();
+            match name {
+                "settings" => clicks.settings = hit.clicked(),
+                "report" => clicks.report = hit.clicked(),
+                _ => clicks.sound = hit.clicked(),
             }
         }
         if name == "avatar" {
@@ -172,11 +193,16 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32) -> (bool, bool) {
                 0.0,
             );
         } else {
-            icon(ui, c, name, Color32::WHITE);
+            let shown = if name == "sound" && !sound_on {
+                "mute"
+            } else {
+                name
+            };
+            icon(ui, c, shown, Color32::WHITE);
         }
         x -= w + 8.0;
     }
-    (open_settings, open_report)
+    clicks
 }
 
 pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {

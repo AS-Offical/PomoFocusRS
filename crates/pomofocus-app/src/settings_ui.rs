@@ -1,7 +1,7 @@
-//! Settings dialog. Sound and notification options arrive with those features.
+//! Settings dialog. Custom ringtones are not built yet.
 
 use eframe::egui::{self, Color32, Slider};
-use pomofocus_core::{settings, Appearance, Settings};
+use pomofocus_core::{settings, sound, Appearance, Settings};
 
 /// Built-in themes: id, name, background, darker background, accent.
 pub const THEMES: [(&str, &str, u32, u32, u32); 5] = [
@@ -17,9 +17,17 @@ pub fn color(hex: u32) -> Color32 {
     Color32::from_rgb(r, g, b)
 }
 
-/// Returns false once the dialog should close.
-pub fn show(ctx: &egui::Context, s: &mut Settings) -> bool {
-    let mut close = false;
+pub struct Response {
+    /// False once the dialog should close.
+    pub open: bool,
+    /// A ringtone to play now.
+    pub preview: Option<&'static str>,
+    pub volume_released: bool,
+}
+
+pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
+    let (mut close, mut volume_released) = (false, false);
+    let mut preview = None;
     let modal = egui::Modal::new(egui::Id::unique("settings")).show(ctx, |ui| {
         ui.set_width(320.0);
         egui::ScrollArea::vertical()
@@ -44,6 +52,26 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> bool {
                 ui.checkbox(&mut s.check_to_bottom, "Move checked tasks to bottom");
                 ui.checkbox(&mut s.dim_when_running, "Dim while focusing");
                 ui.separator();
+                ui.checkbox(&mut s.alarm, "Alarm when a session ends");
+                ui.checkbox(&mut s.notification, "Desktop notification");
+                ui.checkbox(&mut s.ticking, "Ticking while focusing");
+                ui.checkbox(&mut s.ui_sounds, "Button sounds");
+                let volume = ui.add(Slider::new(&mut s.volume, 0.0..=1.0).text("Volume"));
+                volume_released = volume.drag_stopped();
+                let current = sound::ringtone_or_default(&s.ringtone);
+                ui.horizontal_wrapped(|ui| {
+                    for (id, name) in sound::RINGTONES {
+                        // Choosing a ringtone also plays it.
+                        if ui.radio(current == id, name).clicked() {
+                            s.ringtone = id.into();
+                            preview = Some(id);
+                        }
+                    }
+                });
+                if !s.sound_on {
+                    ui.label("Sounds are muted. Use the speaker icon in the header to unmute.");
+                }
+                ui.separator();
                 ui.horizontal(|ui| {
                     for (value, name) in [
                         (Appearance::Light, "Light"),
@@ -63,5 +91,9 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> bool {
             });
         close = ui.button("Close").clicked();
     });
-    !(close || modal.should_close())
+    Response {
+        open: !(close || modal.should_close()),
+        preview,
+        volume_released,
+    }
 }

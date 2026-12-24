@@ -7,7 +7,7 @@ pkgdesc='Pomodoro timer with tasks and focus reports (Rust, egui)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/AS-Offical/PomoFocusRS'
 license=('MIT')
-depends=('gcc-libs' 'glibc' 'libxkbcommon' 'libxkbcommon-x11' 'wayland'
+depends=('alsa-lib' 'gcc-libs' 'glibc' 'libxkbcommon' 'libxkbcommon-x11' 'wayland'
          'libglvnd' 'libx11' 'libxcursor' 'libxrandr' 'libxi' 'hicolor-icon-theme')
 makedepends=('cargo')
 options=('!lto' '!debug')

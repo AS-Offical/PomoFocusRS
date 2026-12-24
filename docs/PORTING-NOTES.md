@@ -29,7 +29,7 @@ GL, no fractional scaling, Linux only.
 - [~] (Differs: only a change to the current mode's own length updates the idle timer.) Changing a duration in Settings while that mode is selected and not running updates `remaining` immediately.
       Durations are clamped to ≥ 1 min in the reference JS (the HTML `max` attributes are 180 / 60 / 90; see quirk Q9).
 - [x] Long-break interval (default 4, min 2, max 12) and daily goal (default 8, min 1, max 24).
-- [ ] Partly (no alarm, toast or notification). **Completion** (`advance(credit = true)`): record `{date: local day, mode, mins: configured duration of that mode,
+- [ ] Partly (no toast; sound and notification not heard or seen on a real desktop). **Completion** (`advance(credit = true)`): record `{date: local day, mode, mins: configured duration of that mode,
       task: active task title if focus else ""}`; focus → `completed += 1`, active task `pomos += 1`; if `auto_check` and
       `pomos >= estimate` the task becomes done; play alarm if `alarm`; toast; notification if enabled.
 - [x] Next mode after focus completion: `long` if `completed % long_interval == 0`, else `short`. After any break: `focus`.
@@ -39,7 +39,7 @@ GL, no fractional scaling, Linux only.
       `auto_focus`. Never after Skip.
 - [x] Relaunch while running: if `end_at` is in the future the timer continues; if it already passed, the session is
       **completed and credited** on launch (reference calls `advance(true)`), which also plays the alarm (see quirk Q11).
-- [ ] Optional **ticking** sound: once per displayed second, **focus mode only**, synthesized 1100 Hz blip, ~40 ms,
+- [ ] Partly (built, not heard on real audio hardware). Optional **ticking** sound: once per displayed second, **focus mode only**, synthesized 1100 Hz blip, ~40 ms,
       gain 0.04 with exponential decay.
 - [x] Session line: `#{completed + 1} · {time to focus | a short pause | a longer reset}`.
 - [x] "Meta" line: `Ready when you are` / `Focusing on {active task title or "your work"}` (shown while running).
@@ -106,23 +106,23 @@ GL, no fractional scaling, Linux only.
 
 ## 5. Sound
 
-- [ ] Five alarm ringtones (`alarm-acapella` Acapella, `alarm-boom` Boom, `alarm-danger` Danger, `alarm-faaah` Faaah,
+- [ ] Partly (built, not heard on real audio hardware). Five alarm ringtones (`alarm-acapella` Acapella, `alarm-boom` Boom, `alarm-danger` Danger, `alarm-faaah` Faaah,
       `alarm-stinger` Stinger), default Acapella. Click sound `click.mp3`.
-- [ ] Master volume 0–1 (default 0.85, step 0.05, applies to everything); mute button in the header (`soundOn`);
+- [ ] Partly (no toasts). Master volume 0–1 (default 0.85, step 0.05, applies to everything); mute button in the header (`soundOn`);
       toasts `Sounds on` / `Sounds muted`.
-- [ ] Button sounds (`ui_sounds`, default on): click on every enabled button except the ringtone preview buttons.
+- [ ] Partly (buttons and checkboxes, ringtone choices excluded; not heard on real hardware). Button sounds (`ui_sounds`, default on): click on every enabled button except the ringtone preview buttons.
       Releasing the volume slider plays a click.
-- [ ] Ringtone list: radio group, preview button per row, selecting a row selects *and* plays it.
+- [ ] Partly (no separate preview button per row). Ringtone list: radio group, preview button per row, selecting a row selects *and* plays it.
 - [ ] Custom ringtone: file ≤ **3 MB**, must decode, duration ≤ **60 s** (error strings in `audio.js`), name = file name
       without extension, ≤ 40 chars; add selects and plays it; removable (`Ringtone removed`). If the selected ringtone no
       longer exists fall back to the first built-in.
-- [ ] Alarm plays **once**; any key press or pointer press stops it.
-- [ ] Muted + user presses a preview: hint `Sounds are muted. Use the speaker icon in the header to unmute.`
+- [ ] Partly (built, not heard on real audio hardware). Alarm plays **once**; any key press or pointer press stops it.
+- [ ] Partly (the hint is always shown in Settings while muted). Muted + user presses a preview: hint `Sounds are muted. Use the speaker icon in the header to unmute.`
 - [ ] Error toasts are throttled (once per 8 s).
 
 ## 6. Notifications and window
 
-- [ ] Desktop notification at session end, title `Pomofocus`, body `Focus session complete. Time for a break.` /
+- [ ] Partly (sent through notify-rust, not seen on a real desktop on any OS). Desktop notification at session end, title `Pomofocus`, body `Focus session complete. Time for a break.` /
       `Break is over.` Setting `notification` (default on).
 - [ ] Partly (default and minimum size only). Window: default 900×820, minimum 380×560, remembers size, position (only if still on a connected display) and
       maximised state. Saves are debounced (~400 ms) and atomic.
@@ -142,7 +142,7 @@ Appearance (Light/Dark/Auto), wallpaper, theme grid, add/remove custom theme · 
 `Reset all settings and erase tasks, projects, templates, wallpaper, profile picture, and report history?`).
 Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
-- [ ] Partly (durations, interval, goal, five toggles, appearance and built-in themes). All of the above, with the same defaults as `defaults` in `index.html`:
+- [ ] Partly (no custom ringtones, wallpaper, custom themes or Restore defaults). All of the above, with the same defaults as `defaults` in `index.html`:
       `appearance light, soundOn true, uiSounds true, volume .85, ringtone alarm-acapella, durations 25/5/15,
       autoBreak false, autoFocus false, ticking false, alarm true, notification true, goal 8, longInterval 4,
       checkToBottom true, autoCheck false, theme tomato, dimWhenRunning false`.
@@ -183,7 +183,7 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
 ## 11. Assets, fonts, licences
 
-- [ ] Partly (files are in the repo but unused, licence unchecked). `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
+- [ ] Partly (built into the binary, licence unchecked). `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
       **Sound licence is an open item in the reference** (`PLAN.md`); keep the same warning in the README.
 - [ ] Partly (bundled with OFL texts, not re-checked against upstream). Fonts: the reference loads **DM Sans** (UI), **DM Mono** (clock), **Fraunces** (display/titles) from Google Fonts at
       runtime. All three are published under the SIL OFL 1.1 on Google Fonts, which permits bundling; this must be

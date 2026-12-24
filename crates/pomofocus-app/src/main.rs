@@ -1,6 +1,7 @@
 //! PomoFocus desktop application: timer screen.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod audio;
 mod chrome;
 mod report_ui;
 mod settings_ui;
@@ -8,7 +9,7 @@ mod store;
 mod tasks_ui;
 
 use eframe::egui::{self, pos2, vec2, Align2, Color32, FontFamily, FontId, Rect, Stroke, Ui};
-use pomofocus_core::{timer::format_clock, Appearance, Mode, Settings, TimerState};
+use pomofocus_core::{sound, timer::format_clock, Appearance, Mode, Settings, TimerState};
 
 const fn rgb(r: u8, g: u8, b: u8) -> Color32 {
     Color32::from_rgb(r, g, b)
@@ -69,6 +70,18 @@ fn palette(dark: bool, dim: bool) -> Palette {
 
 fn font(name: &str, size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(name.into()))
+}
+
+/// Sent from another thread because the system service can be slow to answer.
+fn notify(body: &'static str) {
+    std::thread::spawn(move || {
+        // There is nothing useful to do if the system has no notification service.
+        let _ = notify_rust::Notification::new()
+            .appname("PomoFocus")
+            .summary("Pomofocus")
+            .body(body)
+            .show();
+    });
 }
 
 fn install_fonts(ctx: &egui::Context) {
@@ -135,6 +148,7 @@ struct App {
     export_note: Option<String>,
     tasks: pomofocus_core::tasks::TaskList,
     draft: Option<pomofocus_core::tasks::Task>,
+    audio: audio::Audio,
 }
 
 impl App {
@@ -143,9 +157,14 @@ impl App {
         let (area, _) = ui.allocate_exact_size(vec2(width, 730.0), egui::Sense::hover());
         let mid = area.center().x;
         chrome::background(ui, p.page);
-        let (settings, report) = chrome::header(ui, mid, area.top() + 42.0, width);
-        self.settings_open |= settings;
-        self.report_open |= report;
+        let clicked = chrome::header(ui, mid, area.top() + 42.0, width, self.settings.sound_on);
+        self.settings_open |= clicked.settings;
+        self.report_open |= clicked.report;
+        if clicked.sound {
+            self.settings.sound_on = !self.settings.sound_on;
+            self.audio.stop_alarm();
+            self.dirty = true;
+        }
         chrome::tasks(ui, mid, area.top() + 690.0, width);
         let card = Rect::from_min_size(
             pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
@@ -258,11 +277,34 @@ impl eframe::App for App {
         let now = chrono::Utc::now().timestamp_millis();
         let day = chrono::Local::now().format("%Y-%m-%d").to_string();
         let title = self.tasks.active_title().to_owned();
+        // Any key or pointer press stops a ringing alarm.
+        let pressed = ui.input(|i| {
+            i.events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::Key { pressed: true, .. }
+                        | egui::Event::PointerButton { pressed: true, .. }
+                )
+            })
+        });
+        if pressed {
+            self.audio.stop_alarm();
+        }
         if let Some(done) = self.timer.tick(now, &day, &title, &self.settings) {
             if done.focus_credited {
                 self.tasks.credit(self.settings.auto_check);
             }
+            if done.play_alarm {
+                self.audio
+                    .alarm(&self.settings.ringtone, sound::gain(&self.settings));
+            }
+            if done.notify {
+                notify(sound::notification_body(done.finished));
+            }
             self.dirty = true;
+        }
+        if self.timer.tick_sound_due(now, &self.settings) {
+            self.audio.tick(sound::gain(&self.settings));
         }
         let dark = match self.settings.appearance {
             Appearance::Light => false,
@@ -310,7 +352,14 @@ impl eframe::App for App {
         });
         if self.settings_open {
             let old = self.settings.clone();
-            self.settings_open = settings_ui::show(ui.ctx(), &mut self.settings);
+            let result = settings_ui::show(ui.ctx(), &mut self.settings);
+            self.settings_open = result.open;
+            if let Some(id) = result.preview {
+                self.audio.alarm(id, sound::gain(&self.settings));
+            }
+            if result.volume_released {
+                self.audio.click(sound::gain(&self.settings));
+            }
             if old != self.settings {
                 self.settings.sanitize();
                 self.timer.settings_changed(&old, &self.settings);
@@ -344,6 +393,15 @@ impl eframe::App for App {
                     self.dirty = true;
                 }
             }
+        }
+        let button_clicked = ui.ctx().output(|o| {
+            o.events.iter().any(|e| {
+                matches!(e, egui::output::OutputEvent::Clicked(w)
+                    if matches!(w.role, egui::Role::Button | egui::Role::CheckBox))
+            })
+        });
+        if button_clicked && self.settings.ui_sounds {
+            self.audio.click(sound::gain(&self.settings));
         }
         let title = self.timer.window_title(now);
         ui.ctx()
@@ -382,6 +440,7 @@ fn main() -> eframe::Result {
                 export_note: None,
                 tasks,
                 draft: None,
+                audio: audio::Audio::default(),
             }))
         }),
     )

@@ -28,3 +28,10 @@ built in, and the crates are licensed MIT OR Apache-2.0. The whole dependency st
 Toolkit-dependent items from `PORTING-NOTES.md` (gradient and image fades, tabular figures, date picker, IME, fractional
 scaling) are checked when the screen that needs them is built. Anything egui cannot do is reported as a trade-off
 before it is dropped.
+
+## Audio and notifications (2026-12-24)
+
+- Playback uses `rodio` with only its `playback` feature. MP3 decoding uses `nanomp3` (MIT or Apache-2.0).
+  rodio's own MP3 feature was not used because it depends on `symphonia`, which is MPL-2.0.
+- Notifications use `notify-rust` (MIT or Apache-2.0).
+- Linux builds need ALSA (`libasound2-dev` on Debian, `alsa-lib` on Arch).

@@ -16,7 +16,7 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.
-- Header and task area drawn to match the original. Their buttons do nothing yet.
+- Header and task area drawn to match the original. Apart from Report, Settings and mute, their buttons do nothing yet.
 - Settings and timer state are saved between launches.
 - Fixed Q14: the active tab is readable in dim mode.
 - Tasks: add, edit, delete, complete and select, saved between launches.
@@ -24,6 +24,13 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 - Fixed Q3: tag and due date are shown in the list.
 - Settings dialog: durations, long-break interval, daily goal, automation, appearance and the five built-in themes.
 - Fixed Q2: the Settings dialog has no premium banner or feature strip.
+
+## Sound and notifications (unreleased)
+
+- Five alarm ringtones, button sounds, optional ticking, volume, a mute button and settings for each.
+- A desktop notification when a session ends.
+- Deviation: choosing a ringtone plays it; there is no separate preview button.
+- Custom ringtones are not built yet.
 
 ## Report (unreleased)
 

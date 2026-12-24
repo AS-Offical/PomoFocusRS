@@ -19,3 +19,6 @@ pomofocus-core = { path = "../pomofocus-core" }
 serde_json = "1"
 eframe = { version = "0.38.0", default-features = false, features = ["glow", "x11", "wayland", "accesskit", "default_fonts"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+notify-rust = "4"
+rodio = { version = "0.23.0", default-features = false, features = ["playback"] }
+nanomp3 = "0.2.0"
