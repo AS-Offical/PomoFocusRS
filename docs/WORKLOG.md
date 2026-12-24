@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Checked CI: `cf6c6dd` and `2a6a620` show as failed only because no hosted macOS arm64 runner took the job (GitHub
+  reported capacity constraints). Linux and Windows passed. For `6ec036f`, Linux and Windows passed and macOS was queued.
 - Added custom ringtones (MP3 and WAV): pick, check, copy to the data folder, play, remove, delete on Restore defaults.
   New `core/src/ringtone.rs`. Added `rfd` 0.18 (MIT) and `hound` 3 (Apache-2.0). fmt, clippy and tests passed on Linux.
   The file dialog, adding, removing and playback were not tried in the running app. There is no test for the file deletion.
