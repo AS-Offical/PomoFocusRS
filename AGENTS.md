@@ -23,6 +23,7 @@ templates, custom themes, wallpapers and the Notion import are not built. `docs/
 | `packaging/` | `arch/` (PKGBUILD, desktop entry) and `icons/hicolor/` (16 to 512 px, generated from `assets/icon.png`) |
 | `docs/PORTING-NOTES.md` | Feature checklist with exact numbers, strings and defaults taken from the original, and the list of reference quirks (Q1 to Q14) with the decisions made |
 | `docs/TODO.md` | What is left to do |
+| `docs/WORKLOG.md` | What has been done, newest first |
 | `docs/DECISIONS.md` | Why each technology was chosen. Add an entry when you make a lasting decision. |
 | `docs/reference/` | Captures and computed styles from the original app, the visual ground truth |
 | `prototypes/` | Toolkit experiments. Not part of the workspace and not built by CI. |
@@ -44,6 +45,8 @@ Run fmt, clippy and the tests before proposing a change. CI runs them on Linux, 
 
 ## Conventions and rules
 
+- Record every action, fix and change in `docs/WORKLOG.md`, in the same commit when possible, with what was and was not
+  checked. Never write secrets there.
 - Toolchain: `rust-toolchain.toml` pins 1.100.1 and CI uses it. The minimum supported version is 1.95
   (`rust-version` in `Cargo.toml`). If a pinned toolchain cannot be downloaded, building with a newer installed stable works.
 - Lints: `unwrap_used` and `expect_used` are denied across the workspace. Handle errors instead. Unsafe code needs an
