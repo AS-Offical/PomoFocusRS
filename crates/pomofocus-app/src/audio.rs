@@ -20,7 +20,7 @@ fn bytes(id: &str) -> &'static [u8] {
     }
 }
 
-/// Length of an MP3 or WAV file, or `None` if it cannot be decoded.
+/// Length of a ringtone file, or `None` if it cannot be decoded.
 pub fn seconds(data: &[u8]) -> Option<f64> {
     use rodio::Source;
     decode(data)?.total_duration().map(|d| d.as_secs_f64())
@@ -45,9 +45,61 @@ fn decode_wav(data: &[u8]) -> Option<SamplesBuffer> {
     (!samples.is_empty()).then(|| SamplesBuffer::new(channels, rate, samples))
 }
 
+/// Decoding stops here, so a small file of very long, quiet audio cannot use up memory.
+/// It is past the longest ringtone allowed, so such a file is still reported as too long.
+fn sample_limit(channels: u16, rate: u32) -> usize {
+    let seconds = pomofocus_core::ringtone::MAX_SECONDS as usize + 1;
+    usize::from(channels) * rate as usize * seconds
+}
+
+fn decode_ogg(data: &[u8]) -> Option<SamplesBuffer> {
+    let mut reader = lewton::inside_ogg::OggStreamReader::new(std::io::Cursor::new(data)).ok()?;
+    let channels = NonZero::new(u16::from(reader.ident_hdr.audio_channels))?;
+    let rate = NonZero::new(reader.ident_hdr.audio_sample_rate)?;
+    let limit = sample_limit(channels.get(), rate.get());
+    let mut samples = Vec::new();
+    while let Some(packet) = reader.read_dec_packet_itl().ok()? {
+        samples.extend(packet.into_iter().map(|v| f32::from(v) / 32_768.0));
+        if samples.len() >= limit {
+            break;
+        }
+    }
+    (!samples.is_empty()).then(|| SamplesBuffer::new(channels, rate, samples))
+}
+
+/// AAC-LC in an MP4 container. HE-AAC is left switched off.
+fn decode_m4a(data: &[u8]) -> Option<SamplesBuffer> {
+    let track = pomofocus_core::m4a::aac_track(data)?;
+    let config = ruaac::AudioSpecificConfig::parse(track.config).ok()?;
+    let mut decoder = ruaac::AacDecoder::new(&config).ok()?;
+    let count = decoder.channels();
+    let length = decoder.frame_length();
+    let channels = NonZero::new(u16::try_from(count).ok()?)?;
+    let rate = NonZero::new(config.sample_rate())?;
+    let limit = sample_limit(channels.get(), rate.get());
+    let mut planar = vec![0.0_f32; count.checked_mul(length)?];
+    let mut samples = Vec::new();
+    for frame in track.frames {
+        decoder.decode(data.get(frame)?, &mut planar).ok()?;
+        for i in 0..length {
+            samples.extend((0..count).filter_map(|c| planar.get(c * length + i)));
+        }
+        if samples.len() >= limit {
+            break;
+        }
+    }
+    (!samples.is_empty()).then(|| SamplesBuffer::new(channels, rate, samples))
+}
+
 fn decode(data: &[u8]) -> Option<SamplesBuffer> {
     if data.starts_with(b"RIFF") {
         return decode_wav(data);
+    }
+    if data.starts_with(b"OggS") {
+        return decode_ogg(data);
+    }
+    if data.get(4..8) == Some(b"ftyp") {
+        return decode_m4a(data);
     }
     let out = nanomp3::decode_all::<f32>(data);
     let channels = NonZero::new(u16::from(out.channels?.num()))?;
@@ -130,6 +182,24 @@ mod tests {
         }
         assert_eq!(seconds(&file.into_inner()), Some(2.0));
         assert_eq!(seconds(b"not audio"), None);
+    }
+
+    #[test]
+    fn ogg_and_m4a_decode_at_full_length() {
+        // Half a second of a 440 Hz tone, made with ffmpeg for these tests.
+        for (name, data) in [
+            ("ogg", include_bytes!("../tests/data/tone.ogg").as_slice()),
+            ("m4a", include_bytes!("../tests/data/tone.m4a").as_slice()),
+        ] {
+            let length = seconds(data);
+            assert!(
+                length.is_some_and(|s| (0.45..0.6).contains(&s)),
+                "{name}: {length:?}"
+            );
+            for cut in [12, data.len() / 3, data.len() - 1] {
+                let _ = seconds(&data[..cut]);
+            }
+        }
     }
 
     #[test]

@@ -92,7 +92,7 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
                 }
                 if ui.button("Add your own (mp3 or wav)").clicked() {
                     let picked = rfd::FileDialog::new()
-                        .add_filter("Audio", &["mp3", "wav"])
+                        .add_filter("Audio", &pomofocus_core::ringtone::EXTENSIONS)
                         .pick_file();
                     if let Some(path) = picked {
                         let now = chrono::Utc::now().timestamp_millis();

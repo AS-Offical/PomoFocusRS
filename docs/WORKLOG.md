@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Added OGG and M4A ringtones (`lewton`, `ruaac`, new `core/src/m4a.rs`). Tests decode two short tones generated with
+  ffmpeg and feed the MP4 reader truncated and damaged input. fmt, clippy and tests passed on Linux. Not heard, and not
+  tried through the file dialog.
 - Wrote `docs/HANDOFF.md`. CI passed on all three systems for `e7aa0db`, `ff3f3a0` and `eb0af53`; the `e95180b` macOS job
   was never picked up by a runner.
 - Visual match: dialogs, inputs and task rows now use the card palette and DM Sans, plus a card shadow and focus outline.

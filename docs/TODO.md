@@ -11,7 +11,7 @@ State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `P
 
 ## Features not built
 
-- Custom ringtones: OGG and M4A. Try the file dialog, adding, removing and playback on each OS.
+- Custom ringtones: try the file dialog, adding, removing and playback on each OS.
 - Tasks: a calendar date picker. Projects and templates open as floating panels, not inline as in the original. Click
   through them by hand.
 - Themes and pictures: try them by hand. Other picture formats than PNG and JPEG.

@@ -10,7 +10,7 @@ Electron app; this one uses egui/eframe and ships as one small executable for Wi
 
 Core principle: everything stays on the user's machine. No accounts, analytics or telemetry. Do not add network behaviour.
 
-Current state: the timer, tasks, report, CSV export and a basic Settings dialog, sounds and notifications work. Custom ringtones work for MP3 and WAV. Custom themes and wallpapers work. The Notion import is built but untried against Notion. `docs/PORTING-NOTES.md` has the checklist.
+Current state: the timer, tasks, report, CSV export and a basic Settings dialog, sounds and notifications work. Custom ringtones work for MP3, WAV, OGG and M4A. Custom themes and wallpapers work. The Notion import is built but untried against Notion. `docs/PORTING-NOTES.md` has the checklist.
 
 ## Repository map
 

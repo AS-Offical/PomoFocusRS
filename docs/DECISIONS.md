@@ -39,7 +39,19 @@ before it is dropped.
 ## Ringtones: rfd and hound
 
 `rfd` (MIT) gives the native file dialog. On Linux it needs a desktop portal at run time. `hound` (Apache-2.0) reads WAV.
-OGG and M4A are not supported yet: each needs another decoder whose licence has to be checked first.
+See the next entry for OGG and M4A.
+
+## OGG and M4A ringtones (2026-12-24)
+
+- OGG Vorbis: `lewton` 0.10.2 (MIT or Apache-2.0), with `ogg` 0.8 (BSD-3-Clause) and `tinyvec`.
+- AAC-LC: `ruaac` 0.2.0 (MIT, no dependencies), pinned exactly. It was nine days old when added, so read its changes
+  before moving the pin. `symphonia` is MPL-2.0. `rusty_aac` is Apache-2.0 but contains tables taken from FFmpeg, so it
+  was left out. `fdk-aac` wraps a C library with its own restrictive licence.
+- The MP4 container is read by `core/src/m4a.rs`. Release builds abort on a panic, so it checks every read, and a small
+  dedicated reader avoids a parser crate with five more dependencies.
+- HE-AAC is left switched off.
+- **Open (owner):** AAC has had patent licensing programmes. This is not legal advice; drop `ruaac` and the `m4a`
+  extension if that is a concern.
 
 ## Notion requests: ureq with rustls
 

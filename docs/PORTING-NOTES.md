@@ -113,7 +113,7 @@ GL, no fractional scaling, Linux only.
 - [ ] Partly (buttons and checkboxes, ringtone choices excluded; not heard on real hardware). Button sounds (`ui_sounds`, default on): click on every enabled button except the ringtone preview buttons.
       Releasing the volume slider plays a click.
 - [ ] Partly (no separate preview button per row). Ringtone list: radio group, preview button per row, selecting a row selects *and* plays it.
-- [ ] Partly (MP3 and WAV only, not tried on a desktop). Custom ringtone: file ≤ **3 MB**, must decode, duration ≤ **60 s** (error strings in `audio.js`), name = file name
+- [ ] Partly (MP3, WAV, OGG Vorbis and AAC-LC; not tried on a desktop). Custom ringtone: file ≤ **3 MB**, must decode, duration ≤ **60 s** (error strings in `audio.js`), name = file name
       without extension, ≤ 40 chars; add selects and plays it; removable (`Ringtone removed`). If the selected ringtone no
       longer exists fall back to the first built-in.
 - [ ] Partly (built, not heard on real audio hardware). Alarm plays **once**; any key press or pointer press stops it.

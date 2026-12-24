@@ -29,7 +29,7 @@ PomoFocusRS is at an early stage. The `main` branch has a working timer and task
 | | |
 | --- | --- |
 | Working on `main` | Timer (three modes, skip, auto-start), tasks, a report for the last seven days with CSV export, a Settings dialog with light, dark, auto and five colour themes, alarm and button sounds, desktop notifications, state saved between launches |
-| Not built yet | OGG and M4A ringtones, a calendar date picker, a full accessibility pass, installers |
+| Not built yet | A calendar date picker, a full accessibility pass, installers |
 
 Only the light theme at 900x820 has been compared with the original, by eye. Windows and macOS builds are compiled and tested by CI but have not been run by hand. The showcase and screenshots below show the original PomoFocus, which this port is built to match. Progress is tracked in [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
 

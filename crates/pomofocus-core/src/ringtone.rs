@@ -2,11 +2,14 @@
 
 use serde::{Deserialize, Serialize};
 
+/// What the file dialog offers.
+pub const EXTENSIONS: [&str; 4] = ["mp3", "wav", "ogg", "m4a"];
+
 pub const MAX_BYTES: u64 = 3 * 1024 * 1024;
 pub const MAX_SECONDS: f64 = 60.0;
 pub const NAME_MAX: usize = 40;
 
-pub const WRONG_TYPE: &str = "Choose an audio file (mp3 or wav).";
+pub const WRONG_TYPE: &str = "Choose an audio file (mp3, wav, ogg or m4a).";
 pub const TOO_BIG: &str = "That file is over 3 MB. Try a shorter clip.";
 pub const UNDECODABLE: &str = "That file could not be decoded as audio.";
 pub const TOO_LONG: &str = "Ringtones can be up to 60 seconds.";
@@ -25,7 +28,7 @@ pub fn valid_id(id: &str) -> bool {
         .is_some_and(|(stamp, ext)| {
             !stamp.is_empty()
                 && stamp.bytes().all(|b| b.is_ascii_digit())
-                && matches!(ext, "mp3" | "wav")
+                && matches!(ext, "mp3" | "wav" | "ogg" | "m4a")
         })
 }
 
@@ -47,15 +50,23 @@ mod tests {
     #[test]
     fn ids_cannot_leave_the_folder() {
         assert_eq!(new_id(5, "MP3").as_deref(), Some("custom-5.mp3"));
-        assert_eq!(new_id(5, "ogg"), None);
+        assert_eq!(new_id(5, "flac"), None);
         for bad in [
             "../x.mp3",
             "custom-../1.mp3",
+            "custom-1.exe",
             "custom-1.mp3/..",
             "custom-.wav",
             "alarm-boom",
         ] {
             assert!(!valid_id(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn every_offered_extension_is_accepted() {
+        for ext in EXTENSIONS {
+            assert!(new_id(1, ext).is_some(), "{ext}");
         }
     }
 

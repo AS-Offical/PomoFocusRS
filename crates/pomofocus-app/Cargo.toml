@@ -23,6 +23,8 @@ notify-rust = "4"
 rodio = { version = "0.23.0", default-features = false, features = ["playback"] }
 nanomp3 = "0.2.0"
 hound = "3"
+lewton = "0.10"
+ruaac = "=0.2.0"
 rfd = "0.18"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ureq = { version = "3", default-features = false, features = ["rustls"] }
