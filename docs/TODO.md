@@ -21,8 +21,8 @@ State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `P
 
 ## Visual match
 
-- Restyle Settings, Report and task rows, which use egui's default look.
-- Card shadow, logo, session line font, italic empty tasks text.
+- Settings, Report and task rows share the card style now; match their layout to the original more closely.
+- Logo and session line font.
 - Icons are hand drawn. Find the source and licence of the original's icons.
 - Compare dark, dim and the narrow window with `reference/`.
 

@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Visual match: dialogs, inputs and task rows now use the card palette and DM Sans, plus a card shadow and focus outline.
+  Settings and the timer were screenshotted under a virtual display at 900 wide, light theme.
 - Built the Notion import with `ureq` and rustls (adds `ring`, ISC/Apache, and `webpki-roots`, CDLA-Permissive-2.0).
   Mapping and input checks have tests; fmt, clippy and tests passed on Linux. No request was sent to Notion, so the
   import is untested against the real service.

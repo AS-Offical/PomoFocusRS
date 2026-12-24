@@ -71,6 +71,38 @@ fn palette(dark: bool, dim: bool) -> Palette {
     }
 }
 
+/// Dialogs, inputs and task rows take their colours and shapes from the card palette.
+fn style(ctx: &egui::Context, p: &Palette, dark: bool) {
+    let mut v = if dark {
+        egui::Visuals::dark()
+    } else {
+        egui::Visuals::light()
+    };
+    v.override_text_color = Some(p.ink);
+    (v.window_fill, v.panel_fill, v.extreme_bg_color) = (p.paper, p.paper, p.soft);
+    v.window_corner_radius = 24.into();
+    v.menu_corner_radius = 20.into();
+    v.window_stroke = Stroke::NONE;
+    v.selection.bg_fill = p.accent.gamma_multiply(0.35);
+    v.selection.stroke = Stroke::new(1.5, p.accent);
+    for w in [
+        &mut v.widgets.inactive,
+        &mut v.widgets.hovered,
+        &mut v.widgets.active,
+        &mut v.widgets.open,
+    ] {
+        w.corner_radius = 11.into();
+        (w.bg_fill, w.weak_bg_fill) = (p.soft, p.soft);
+    }
+    // Unchecked boxes and fields need an edge against the paper.
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0, p.muted.gamma_multiply(0.5));
+    // A visible outline for the hovered or keyboard focused control.
+    v.widgets.hovered.bg_stroke = Stroke::new(2.0, p.accent);
+    v.widgets.active.bg_stroke = Stroke::new(2.0, p.accent);
+    ctx.set_visuals(v);
+    ctx.all_styles_mut(|s| s.spacing.menu_margin = 18.into());
+}
+
 fn font(name: &str, size: f32) -> FontId {
     FontId::new(size, FontFamily::Name(name.into()))
 }
@@ -106,6 +138,10 @@ fn install_fonts(ctx: &egui::Context) {
     add!("bold", "DMSans-Bold.ttf");
     add!("clock", "DMMono-Medium.ttf");
     add!("brand", "Fraunces-Bold.ttf");
+    // Plain widgets use DM Sans too, with the built-in fonts as fallback for other glyphs.
+    if let Some(family) = fonts.families.get_mut(&FontFamily::Proportional) {
+        family.insert(0, "regular".into());
+    }
     ctx.set_fonts(fonts);
 }
 
@@ -253,6 +289,13 @@ impl App {
             pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
             vec2((width - 20.0).min(490.0), 541.0),
         );
+        let shadow = egui::Shadow {
+            offset: [0, 24],
+            blur: 60,
+            spread: 0,
+            color: Color32::from_black_alpha(70),
+        };
+        ui.painter().add(shadow.as_shape(card, 32.0));
         ui.painter().rect_filled(card, 32.0, p.paper);
         let top = card.top();
 
@@ -420,6 +463,7 @@ impl eframe::App for App {
                 base
             };
         }
+        style(ui.ctx(), &p, dark);
         let frame = egui::Frame::new().fill(p.page);
         egui::CentralPanel::default().frame(frame).show(ui, |ui| {
             egui::ScrollArea::vertical()

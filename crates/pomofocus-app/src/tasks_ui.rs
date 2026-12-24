@@ -31,8 +31,6 @@ impl View {
     }
 }
 
-const INK: Color32 = Color32::from_rgb(0x3b, 0x2f, 0x2a);
-
 /// Returns true when the list changed.
 pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: bool) -> bool {
     let before = list.clone();
@@ -54,9 +52,9 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
     }
     for t in order {
         let fill = if list.active == Some(t.id) && !t.done {
-            Color32::WHITE
+            ui.visuals().window_fill
         } else {
-            Color32::from_rgb(0xf6, 0xec, 0xe4)
+            ui.visuals().extreme_bg_color
         };
         egui::Frame::new()
             .fill(fill)
@@ -64,9 +62,7 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
             .inner_margin(12)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.visuals_mut().override_text_color = Some(INK);
-                ui.visuals_mut().widgets.inactive.weak_bg_fill =
-                    Color32::from_rgb(0xee, 0xdf, 0xd5);
+                let ink = ui.visuals().text_color();
                 ui.horizontal(|ui| {
                     let mut done = t.done;
                     let check = ui.checkbox(&mut done, "");
@@ -107,9 +103,9 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
                         for i in 0..count {
                             let centre = rect.left_center() + egui::vec2(9.0 * i as f32 + 4.5, 0.0);
                             if i < shown {
-                                ui.painter().circle_filled(centre, 3.0, INK);
+                                ui.painter().circle_filled(centre, 3.0, ink);
                             } else {
-                                ui.painter().circle_stroke(centre, 3.0, (1.0, INK));
+                                ui.painter().circle_stroke(centre, 3.0, (1.0, ink));
                             }
                         }
                     });
@@ -128,12 +124,11 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
     let mut close = false;
     if let Some(task) = draft {
         egui::Frame::new()
-            .fill(Color32::WHITE)
+            .fill(ui.visuals().window_fill)
             .corner_radius(16)
             .inner_margin(14)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.visuals_mut().override_text_color = Some(INK);
                 for (value, hint) in [
                     (&mut task.title, "What are you working on?"),
                     (&mut task.tag, "Tag"),
@@ -143,8 +138,7 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
                     ui.add(
                         egui::TextEdit::singleline(value)
                             .hint_text(hint)
-                            .desired_width(f32::INFINITY)
-                            .background_color(Color32::from_rgb(0xf6, 0xec, 0xe4)),
+                            .desired_width(f32::INFINITY),
                     );
                 }
                 let chosen = if task.project.is_empty() {
@@ -169,23 +163,18 @@ pub fn show(ui: &mut Ui, list: &mut TaskList, view: &mut View, check_to_bottom: 
                     let save = ui
                         .add_enabled(
                             date_ok,
-                            egui::Button::new(RichText::new("Save").color(Color32::WHITE)),
+                            egui::Button::new(RichText::new("Save").color(Color32::WHITE))
+                                .fill(ui.visuals().selection.stroke.color),
                         )
                         .clicked();
-                    if ui
-                        .button(RichText::new("Save template").color(Color32::WHITE))
-                        .clicked()
-                    {
+                    if ui.button("Save template").clicked() {
                         notice = Some(if list.save_template(task) {
                             "Template saved".into()
                         } else {
                             "Add a task name first".into()
                         });
                     }
-                    close = (save && list.save(task.clone()))
-                        || ui
-                            .button(RichText::new("Cancel").color(Color32::WHITE))
-                            .clicked();
+                    close = (save && list.save(task.clone())) || ui.button("Cancel").clicked();
                 });
             });
     } else if ui
