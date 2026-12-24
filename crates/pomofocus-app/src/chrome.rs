@@ -2,7 +2,9 @@
 //! drawn to match the original. Some header buttons do nothing yet.
 
 use super::{font, text};
-use eframe::egui::{epaint::Mesh, pos2, vec2, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, Ui};
+use eframe::egui::{
+    epaint::Mesh, pos2, vec2, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, TextureHandle, Ui,
+};
 
 const FILL: Color32 = Color32::from_rgba_premultiplied(31, 31, 31, 31);
 const LINE: Color32 = Color32::from_rgba_premultiplied(56, 56, 56, 56);
@@ -24,6 +26,22 @@ pub fn background(ui: &Ui, page: Color32) {
         }
     }
     ui.painter().add(Shape::mesh(mesh));
+}
+
+/// The user's picture, cropped to cover the window, under a dark veil.
+pub fn wallpaper(ui: &Ui, texture: &TextureHandle, dim: bool) {
+    let screen = ui.ctx().content_rect();
+    let size = texture.resolution_vec2();
+    let scale = (screen.width() / size.x).max(screen.height() / size.y);
+    let shown = screen.size() / (size * scale);
+    let uv = Rect::from_center_size(pos2(0.5, 0.5), shown);
+    ui.painter().image(texture.id(), screen, uv, Color32::WHITE);
+    let veil = if dim {
+        Color32::from_rgba_unmultiplied(0x21, 0x1d, 0x1a, 0x88)
+    } else {
+        Color32::from_rgba_unmultiplied(0x27, 0x1b, 0x18, 0xaa)
+    };
+    ui.painter().rect_filled(screen, 0.0, veil);
 }
 
 /// Own line drawings, so no third-party icon licence is involved.
@@ -128,9 +146,18 @@ pub struct HeaderClicks {
     pub settings: bool,
     pub report: bool,
     pub sound: bool,
+    pub wallpaper: bool,
+    pub avatar: bool,
 }
 
-pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32, sound_on: bool) -> HeaderClicks {
+pub fn header(
+    ui: &mut Ui,
+    mid: f32,
+    y: f32,
+    width: f32,
+    sound_on: bool,
+    picture: Option<&TextureHandle>,
+) -> HeaderClicks {
     let half = (width - 20.0).min(600.0) / 2.0;
     let (left, right) = (mid - half, mid + half);
     ui.painter().circle_filled(
@@ -165,6 +192,8 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32, sound_on: bool) -> Head
             "report" => Some("Report"),
             "sound" if sound_on => Some("Mute all sounds"),
             "sound" => Some("Unmute sounds"),
+            "image" => Some("Choose a wallpaper"),
+            "avatar" => Some("Choose a profile picture"),
             _ => None,
         };
         if let Some(title) = title {
@@ -176,12 +205,19 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32, sound_on: bool) -> Head
             match name {
                 "settings" => clicks.settings = hit.clicked(),
                 "report" => clicks.report = hit.clicked(),
+                "image" => clicks.wallpaper = hit.clicked(),
+                "avatar" => clicks.avatar = hit.clicked(),
                 _ => clicks.sound = hit.clicked(),
             }
         }
         if name == "avatar" {
             ui.painter()
                 .circle_filled(c, 19.0, Color32::from_rgb(0xf6, 0xec, 0xe4));
+            if let Some(texture) = picture {
+                eframe::egui::Image::new(texture)
+                    .corner_radius(19)
+                    .paint_at(ui, Rect::from_center_size(c, vec2(38.0, 38.0)));
+            }
         } else if w > 40.0 {
             icon(ui, c - vec2(w / 2.0 - 24.0, 0.0), name, Color32::WHITE);
             text(

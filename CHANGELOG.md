@@ -22,6 +22,8 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
   and a checked due date.
 - Q6: the Templates panel has no dead "Restore defaults" button.
 
+- Custom themes, removing and restoring built-in themes, wallpaper (PNG or JPEG) and profile picture.
+
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.

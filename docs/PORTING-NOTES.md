@@ -86,10 +86,10 @@ GL, no fractional scaling, Linux only.
 - [x] Built-in themes `[id, name, bg, bg2, accent]`:
       `tomato Tomato #a84336 #92392f #b84f40` · `ocean Tide #397782 #2d6570 #418b94` ·
       `forest Moss #52745b #3f6049 #5d8566` · `sand Ochre #9c7343 #806037 #a27b4a` · `rose Rose #a55068 #8c4057 #af536d`.
-- [ ] Custom themes: colour picker + name (≤ 16, default `Custom N`), max **12**, id `c{timestamp}`, only `#rrggbb`
+- [~] (PNG and JPEG pictures only for wallpaper and avatar.) Custom themes: colour picker + name (≤ 16, default `Custom N`), max **12**, id `c{timestamp}`, only `#rrggbb`
       accepted on load. For a custom colour: if relative luminance > 0.3 use `mix(colour 55%, black)`; bg2 = 82 % of that
       mixed with black; accent = 90 % of it mixed with white.
-- [ ] Remove any theme (built-ins are hidden, customs deleted) except the last remaining one; `Restore built-in themes`.
+- [x] Remove any theme (built-ins are hidden, customs deleted) except the last remaining one; `Restore built-in themes`.
       If the selected theme disappears, fall back to the first available.
 - [ ] Partly (Auto has not been checked against a live OS theme change). Appearance: Light / Dark / Auto (follow OS, live). Dark palette = each theme colour mixed 24 % with `#0e0c0b`.
 - [ ] Partly (simpler gradient, no noise). Background: radial gradient centred at 50 % / 7 % (`mix(bg 84% , white)` → `bg` at 50 % → `bg2`). Faint noise
@@ -142,7 +142,7 @@ Appearance (Light/Dark/Auto), wallpaper, theme grid, add/remove custom theme · 
 `Reset all settings and erase tasks, projects, templates, wallpaper, profile picture, and report history?`).
 Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
-- [ ] Partly (no wallpaper or custom themes). All of the above, with the same defaults as `defaults` in `index.html`:
+- [ ] Partly (compare against the original). All of the above, with the same defaults as `defaults` in `index.html`:
       `appearance light, soundOn true, uiSounds true, volume .85, ringtone alarm-acapella, durations 25/5/15,
       autoBreak false, autoFocus false, ticking false, alarm true, notification true, goal 8, longInterval 4,
       checkToBottom true, autoCheck false, theme tomato, dimWhenRunning false`.

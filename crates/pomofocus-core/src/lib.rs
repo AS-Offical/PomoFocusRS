@@ -9,6 +9,7 @@ pub mod ringtone;
 pub mod settings;
 pub mod sound;
 pub mod tasks;
+pub mod theme;
 pub mod timer;
 
 pub use settings::{Appearance, Settings};

@@ -1,23 +1,21 @@
 //! Settings dialog.
 
 use eframe::egui::{self, Color32, Slider};
-use pomofocus_core::{reset, settings, sound, Appearance, Settings};
-
-/// Built-in themes: id, name, background, darker background, accent.
-pub const THEMES: [(&str, &str, u32, u32, u32); 5] = [
-    ("tomato", "Tomato", 0xa84336, 0x92392f, 0xb84f40),
-    ("ocean", "Tide", 0x397782, 0x2d6570, 0x418b94),
-    ("forest", "Moss", 0x52745b, 0x3f6049, 0x5d8566),
-    ("sand", "Ochre", 0x9c7343, 0x806037, 0xa27b4a),
-    ("rose", "Rose", 0xa55068, 0x8c4057, 0xaf536d),
-];
+use pomofocus_core::{reset, settings, sound, theme, Appearance, Settings};
 
 pub fn color(hex: u32) -> Color32 {
     let [_, r, g, b] = hex.to_be_bytes();
     Color32::from_rgb(r, g, b)
 }
 
+#[derive(Clone, Copy)]
+pub enum Picture {
+    Wallpaper,
+    RemoveWallpaper,
+}
+
 pub struct Response {
+    pub picture: Option<Picture>,
     /// False once the dialog should close.
     pub open: bool,
     /// A ringtone to play now.
@@ -31,6 +29,7 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
     let (mut close, mut volume_released) = (false, false);
     let mut preview = None;
     let mut reset_confirmed = false;
+    let mut picture = None;
     let asking_id = egui::Id::unique("confirm-reset");
     let mut asking = ctx.data(|d| d.get_temp::<bool>(asking_id).unwrap_or(false));
     let modal = egui::Modal::new(egui::Id::unique("settings")).show(ctx, |ui| {
@@ -125,11 +124,15 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
                         ui.radio_value(&mut s.appearance, value, name);
                     }
                 });
-                ui.horizontal_wrapped(|ui| {
-                    for (id, name, ..) in THEMES {
-                        if ui.radio(s.theme == id, name).clicked() {
-                            s.theme = id.into();
-                        }
+                themes(ui, s);
+                ui.separator();
+                ui.horizontal(|ui| {
+                    ui.label("Wallpaper");
+                    if ui.button("Choose image").clicked() {
+                        picture = Some(Picture::Wallpaper);
+                    }
+                    if ui.button("Remove").clicked() {
+                        picture = Some(Picture::RemoveWallpaper);
                     }
                 });
             });
@@ -151,9 +154,57 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
     // Closing the dialog drops an unanswered question.
     ctx.data_mut(|d| d.insert_temp(asking_id, asking && open));
     Response {
+        picture,
         open,
         preview,
         volume_released,
         reset: reset_confirmed,
+    }
+}
+
+fn themes(ui: &mut egui::Ui, s: &mut Settings) {
+    let list = theme::visible(s);
+    let selected = theme::current(s).id;
+    let mut removed = None;
+    ui.horizontal_wrapped(|ui| {
+        for t in &list {
+            if ui.radio(selected == t.id, &t.name).clicked() {
+                s.theme.clone_from(&t.id);
+            }
+            if list.len() > 1 && ui.small_button("x").on_hover_text("Remove theme").clicked() {
+                removed = Some(t.id.clone());
+            }
+        }
+    });
+    if let Some(id) = removed {
+        theme::remove(s, &id);
+    }
+    let id = egui::Id::unique("new-theme");
+    let (mut rgb, mut name) = ui.data(|d| {
+        d.get_temp::<([u8; 3], String)>(id)
+            .unwrap_or(([0x6b, 0x5b, 0x95], String::new()))
+    });
+    ui.horizontal(|ui| {
+        ui.color_edit_button_srgb(&mut rgb);
+        ui.add(
+            egui::TextEdit::singleline(&mut name)
+                .hint_text("Theme name")
+                .desired_width(110.0),
+        );
+        let room = s.custom_themes.len() < theme::MAX_CUSTOM;
+        if ui
+            .add_enabled(room, egui::Button::new("Add theme"))
+            .clicked()
+        {
+            let hex = format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]);
+            let now = chrono::Utc::now().timestamp_millis();
+            if theme::add(s, &hex, &name, now) {
+                name.clear();
+            }
+        }
+    });
+    ui.data_mut(|d| d.insert_temp(id, (rgb, name)));
+    if !s.hidden_themes.is_empty() && ui.button("Restore built-in themes").clicked() {
+        s.hidden_themes.clear();
     }
 }

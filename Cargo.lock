@@ -1427,6 +1427,8 @@ dependencies = [
  "num-traits",
  "png",
  "tiff",
+ "zune-core",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -2475,6 +2477,7 @@ dependencies = [
  "chrono",
  "eframe",
  "hound",
+ "image",
  "nanomp3",
  "notify-rust",
  "pomofocus-core",

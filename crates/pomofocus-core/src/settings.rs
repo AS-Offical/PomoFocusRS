@@ -44,6 +44,8 @@ pub struct Settings {
     pub check_to_bottom: bool,
     pub auto_check: bool,
     pub theme: String,
+    pub custom_themes: Vec<crate::theme::Custom>,
+    pub hidden_themes: Vec<String>,
     pub dim_when_running: bool,
 }
 
@@ -69,6 +71,8 @@ impl Default for Settings {
             check_to_bottom: true,
             auto_check: false,
             theme: "tomato".into(),
+            custom_themes: Vec::new(),
+            hidden_themes: Vec::new(),
             dim_when_running: false,
         }
     }
@@ -108,6 +112,9 @@ impl Settings {
         }
         self.custom_ringtones
             .retain(|c| crate::ringtone::valid_id(&c.id));
+        self.custom_themes
+            .retain(|c| crate::theme::parse_hex(&c.color).is_some());
+        self.custom_themes.truncate(crate::theme::MAX_CUSTOM);
         if self.theme.trim().is_empty() {
             self.theme = defaults.theme;
         }

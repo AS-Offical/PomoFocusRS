@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Built custom themes, theme removal and restore, wallpaper and profile picture. Added the `image` crate with only JPEG
+  and PNG. fmt, clippy and tests passed on Linux. File dialogs and the look were not tried by hand.
 - Built task projects, notes, templates, toolbar buttons (projects, templates, sort, clear), messages and estimate dots.
   The due date is typed and checked; there is no calendar picker. fmt, clippy and tests passed on Linux. One screenshot
   under a virtual display showed the dots as empty boxes, which was fixed by drawing them. Panels were not clicked through.

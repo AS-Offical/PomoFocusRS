@@ -14,7 +14,7 @@ State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `P
 - Custom ringtones: OGG and M4A. Try the file dialog, adding, removing and playback on each OS.
 - Tasks: a calendar date picker. Projects and templates open as floating panels, not inline as in the original. Click
   through them by hand.
-- Themes: custom themes, wallpapers, avatar picture.
+- Themes and pictures: try them by hand. Other picture formats than PNG and JPEG.
 - Window: remembered size and position, single instance, always on top, full screen.
 - Notion import.
 - Accessibility pass: dialog focus, labels on every icon button, focus ring everywhere, keyboard use.

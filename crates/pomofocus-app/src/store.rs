@@ -49,6 +49,10 @@ pub fn save(settings: &Settings, timer: &TimerState, tasks: &TaskList) -> io::Re
     Ok(())
 }
 
+pub fn file(name: &str) -> Option<PathBuf> {
+    dir().map(|d| d.join(name))
+}
+
 fn ringtones() -> Option<PathBuf> {
     dir().map(|d| d.join("ringtones"))
 }

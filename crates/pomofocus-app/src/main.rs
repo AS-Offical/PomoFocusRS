@@ -3,6 +3,7 @@
 
 mod audio;
 mod chrome;
+mod images;
 mod report_ui;
 mod settings_ui;
 mod store;
@@ -150,15 +151,51 @@ struct App {
     view: tasks_ui::View,
     audio: audio::Audio,
     clearing: bool,
+    wallpaper: Option<egui::TextureHandle>,
+    avatar: Option<egui::TextureHandle>,
 }
 
 impl App {
+    /// Lets the user pick a new wallpaper or profile picture.
+    fn picture(&mut self, ctx: &egui::Context, slot: (&str, u32)) {
+        match images::choose(slot) {
+            Some(Ok(())) => {
+                let texture = images::load(ctx, slot);
+                if slot == images::WALLPAPER {
+                    self.wallpaper = texture;
+                    self.view.toast(ctx, "Wallpaper saved on this device");
+                } else {
+                    self.avatar = texture;
+                }
+            }
+            Some(Err(message)) => self.view.toast(ctx, message),
+            None => {}
+        }
+    }
+
     fn card(&mut self, ui: &mut Ui, p: &Palette, now: i64) {
         let width = ui.available_width();
         let (area, _) = ui.allocate_exact_size(vec2(width, 730.0), egui::Sense::hover());
         let mid = area.center().x;
         chrome::background(ui, p.page);
-        let clicked = chrome::header(ui, mid, area.top() + 42.0, width, self.settings.sound_on);
+        if let Some(wallpaper) = &self.wallpaper {
+            let dim = self.settings.dim_when_running && self.timer.is_running();
+            chrome::wallpaper(ui, wallpaper, dim);
+        }
+        let clicked = chrome::header(
+            ui,
+            mid,
+            area.top() + 42.0,
+            width,
+            self.settings.sound_on,
+            self.avatar.as_ref(),
+        );
+        if clicked.wallpaper {
+            self.picture(ui.ctx(), images::WALLPAPER);
+        }
+        if clicked.avatar {
+            self.picture(ui.ctx(), images::AVATAR);
+        }
         self.settings_open |= clicked.settings;
         self.report_open |= clicked.report;
         if clicked.sound {
@@ -325,14 +362,13 @@ impl eframe::App for App {
             dark,
             self.settings.dim_when_running && self.timer.is_running(),
         );
-        let themes = settings_ui::THEMES;
-        let theme = themes
-            .iter()
-            .find(|t| t.0 == self.settings.theme)
-            .unwrap_or(&themes[0]);
-        (p.accent, p.edge) = (settings_ui::color(theme.4), settings_ui::color(theme.3));
+        let theme = pomofocus_core::theme::current(&self.settings);
+        (p.accent, p.edge) = (
+            settings_ui::color(theme.accent),
+            settings_ui::color(theme.darker),
+        );
         if !(self.settings.dim_when_running && self.timer.is_running()) {
-            let base = settings_ui::color(theme.2);
+            let base = settings_ui::color(theme.background);
             let night = rgb(0x0e, 0x0c, 0x0b);
             p.page = if dark {
                 night.lerp_to_gamma(base, 0.24)
@@ -399,8 +435,19 @@ impl eframe::App for App {
                 self.timer.settings_changed(&old, &self.settings);
                 self.dirty = true;
             }
+            match result.picture {
+                Some(settings_ui::Picture::Wallpaper) => self.picture(ui.ctx(), images::WALLPAPER),
+                Some(settings_ui::Picture::RemoveWallpaper) => {
+                    images::remove(images::WALLPAPER);
+                    self.wallpaper = None;
+                }
+                None => {}
+            }
             if result.reset {
                 store::remove_all_ringtones();
+                images::remove(images::WALLPAPER);
+                images::remove(images::AVATAR);
+                (self.wallpaper, self.avatar) = (None, None);
                 (self.settings, self.timer, self.tasks) = pomofocus_core::reset::fresh();
                 self.view = tasks_ui::View::default();
                 self.export_note = None;
@@ -483,6 +530,8 @@ fn main() -> eframe::Result {
                 tasks,
                 view: tasks_ui::View::default(),
                 clearing: false,
+                wallpaper: images::load(&cc.egui_ctx, images::WALLPAPER),
+                avatar: images::load(&cc.egui_ctx, images::AVATAR),
                 audio: audio::Audio::default(),
             }))
         }),
