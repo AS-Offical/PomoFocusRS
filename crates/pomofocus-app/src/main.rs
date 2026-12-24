@@ -147,8 +147,9 @@ struct App {
     report_open: bool,
     export_note: Option<String>,
     tasks: pomofocus_core::tasks::TaskList,
-    draft: Option<pomofocus_core::tasks::Task>,
+    view: tasks_ui::View,
     audio: audio::Audio,
+    clearing: bool,
 }
 
 impl App {
@@ -165,7 +166,16 @@ impl App {
             self.audio.stop_alarm();
             self.dirty = true;
         }
-        chrome::tasks(ui, mid, area.top() + 690.0, width);
+        match chrome::tasks(ui, mid, area.top() + 690.0, width) {
+            Some("grid") => self.view.projects_open = !self.view.projects_open,
+            Some("templates") => self.view.templates_open = !self.view.templates_open,
+            Some("sort") => {
+                self.tasks.sort();
+                self.dirty = true;
+            }
+            Some("more") => self.clearing = true,
+            _ => {}
+        }
         let card = Rect::from_min_size(
             pos2(mid - (width - 20.0).min(490.0) / 2.0, area.top() + 92.0),
             vec2((width - 20.0).min(490.0), 541.0),
@@ -344,12 +354,36 @@ impl eframe::App for App {
                             ui.set_width(width);
                             let bottom = self.settings.check_to_bottom;
                             self.dirty |=
-                                tasks_ui::show(ui, &mut self.tasks, &mut self.draft, bottom);
+                                tasks_ui::show(ui, &mut self.tasks, &mut self.view, bottom);
                             ui.add_space(30.0);
                         });
                     });
                 });
         });
+        if self.clearing {
+            if !self.tasks.items.iter().any(|t| t.done) {
+                self.view
+                    .toast(ui.ctx(), "No completed tasks to clear yet.");
+                self.clearing = false;
+            } else {
+                let modal = egui::Modal::new(egui::Id::unique("clear")).show(ui.ctx(), |ui| {
+                    ui.label("Clear completed tasks?");
+                    ui.horizontal(|ui| {
+                        if ui.button("Clear").clicked() {
+                            self.tasks.clear_completed();
+                            self.dirty = true;
+                            self.clearing = false;
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.clearing = false;
+                        }
+                    });
+                });
+                if modal.should_close() {
+                    self.clearing = false;
+                }
+            }
+        }
         if self.settings_open {
             let old = self.settings.clone();
             let result = settings_ui::show(ui.ctx(), &mut self.settings);
@@ -368,7 +402,7 @@ impl eframe::App for App {
             if result.reset {
                 store::remove_all_ringtones();
                 (self.settings, self.timer, self.tasks) = pomofocus_core::reset::fresh();
-                self.draft = None;
+                self.view = tasks_ui::View::default();
                 self.export_note = None;
                 self.audio.stop_alarm();
                 self.dirty = true;
@@ -447,7 +481,8 @@ fn main() -> eframe::Result {
                 report_open: false,
                 export_note: None,
                 tasks,
-                draft: None,
+                view: tasks_ui::View::default(),
+                clearing: false,
                 audio: audio::Audio::default(),
             }))
         }),

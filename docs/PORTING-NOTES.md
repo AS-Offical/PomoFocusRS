@@ -49,22 +49,22 @@ GL, no fractional scaling, Linux only.
 
 ## 2. Tasks, projects, templates
 
-- [ ] Partly (no project or note). Task fields: `id`, `title` (≤ 100), `project`, `note`, `estimate` (1–8 in the form), `tag`, `due` (date), `pomos`,
+- [~] (No Notion source id yet.) Task fields: `id`, `title` (≤ 100), `project`, `note`, `estimate` (1–8 in the form), `tag`, `due` (date), `pomos`,
       `done`, optional `source_id` (Notion). IDs are millisecond timestamps in the reference; any unique id is fine as long as
       old data imports.
-- [ ] Partly (no project or notes, the due date is typed text). Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
+- [ ] Partly (the due date is typed text). Add task (inline editor): name (required), project (select, "No project"), notes, sessions, tag, **due date (native
       date picker)**. New task becomes the **active task**.
 - [x] Edit task, Delete task (if it was active, the first remaining task becomes active, else none).
-- [ ] Partly (no toast, only the title is clickable). Click a task row = make it active (toast `Now focusing on “{title}”`). Active, not-done task is highlighted.
-- [ ] Partly (no toasts). Check button: done ⇄ reopen. Completing sets `pomos = max(pomos, estimate)`; toasts `Task complete. Nicely done.` /
+- [ ] Partly (only the title is clickable). Click a task row = make it active (toast `Now focusing on “{title}”`). Active, not-done task is highlighted.
+- [x] Check button: done ⇄ reopen. Completing sets `pomos = max(pomos, estimate)`; toasts `Task complete. Nicely done.` /
       `Task reopened`.
-- [ ] Partly (the label only, no dots). Estimate dots (max 8) + `pomos/estimate` label; done tasks show `estimate/estimate`.
-- [ ] Partly (the setting works, there is no Sort button). "Move checked tasks to bottom" (`check_to_bottom`, default on): stable sort by `done` on every render.
+- [x] Estimate dots (max 8) + `pomos/estimate` label; done tasks show `estimate/estimate`.
+- [x] "Move checked tasks to bottom" (`check_to_bottom`, default on): stable sort by `done` on every render.
       Sort button: sort by `done`, then `id`.
 - [x] Clear completed (see quirk Q1).
 - [x] Empty state text: `A clear list makes room for good work.`
-- [ ] Projects: add (unique, trimmed), remove (clears `project` on tasks using it). Shown in the same inline slot.
-- [ ] Templates: "Save template" in the task editor (needs a title; toast `Add a task name first` / `Template saved`);
+- [~] (Floating panel.) Projects: add (unique, trimmed), remove (clears `project` on tasks using it). Shown in the same inline slot.
+- [~] (Floating panel.) Templates: "Save template" in the task editor (needs a title; toast `Add a task name first` / `Template saved`);
       Templates dialog lists them with `Add` (creates a fresh task: new id, `pomos 0`, `done false`, becomes active).
       Empty text: `No templates saved. Save one from the task editor.`
 - [ ] Partly (Settings, Report and the inline editor only, focus return not checked). Task/Template/Project/Notion dialogs and Settings/Report dialogs behave as in the reference: modal dialogs for

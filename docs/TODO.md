@@ -12,7 +12,8 @@ State on 2026-12-24, after commit `6ec036f`. The item by item checklist is in `P
 ## Features not built
 
 - Custom ringtones: OGG and M4A. Try the file dialog, adding, removing and playback on each OS.
-- Tasks: projects, notes, templates (Q6), the toolbar buttons, a date picker with validation, toasts.
+- Tasks: a calendar date picker. Projects and templates open as floating panels, not inline as in the original. Click
+  through them by hand.
 - Themes: custom themes, wallpapers, avatar picture.
 - Window: remembered size and position, single instance, always on top, full screen.
 - Notion import.

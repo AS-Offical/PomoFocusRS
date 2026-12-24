@@ -1,5 +1,5 @@
 //! Page background, header and tasks area. The header and task controls are
-//! drawn to match the original but do nothing yet.
+//! drawn to match the original. Some header buttons do nothing yet.
 
 use super::{font, text};
 use eframe::egui::{epaint::Mesh, pos2, vec2, Color32, Pos2, Rect, Shape, Stroke, StrokeKind, Ui};
@@ -205,7 +205,9 @@ pub fn header(ui: &mut Ui, mid: f32, y: f32, width: f32, sound_on: bool) -> Head
     clicks
 }
 
-pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {
+/// Toolbar button that was clicked, if any.
+pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
+    let mut clicked = None;
     let half = (width - 20.0).min(520.0) / 2.0;
     text(
         ui,
@@ -222,10 +224,31 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) {
     {
         let c = pos2(mid + half - 22.0 - 48.0 * i as f32, y);
         pill(ui, c, 40.0);
+        // Notion import is not built yet.
+        let title = match name {
+            "more" => Some("Clear completed tasks"),
+            "sort" => Some("Sort tasks"),
+            "templates" => Some("Task templates"),
+            "grid" => Some("Projects"),
+            _ => None,
+        };
+        if let Some(title) = title {
+            let r = Rect::from_center_size(c, vec2(40.0, 40.0));
+            let hit = ui
+                .interact(r, ui.scope_id().with(name), eframe::egui::Sense::click())
+                .on_hover_text(title);
+            hit.widget_info(|| {
+                eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, title)
+            });
+            if hit.clicked() {
+                clicked = Some(name);
+            }
+        }
         if name == "notion" {
             text(ui, c, "N", font("brand", 18.0), Color32::WHITE, 0.0);
         } else {
             icon(ui, c, name, Color32::WHITE);
         }
     }
+    clicked
 }

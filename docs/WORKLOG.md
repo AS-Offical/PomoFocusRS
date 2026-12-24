@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Built task projects, notes, templates, toolbar buttons (projects, templates, sort, clear), messages and estimate dots.
+  The due date is typed and checked; there is no calendar picker. fmt, clippy and tests passed on Linux. One screenshot
+  under a virtual display showed the dots as empty boxes, which was fixed by drawing them. Panels were not clicked through.
 - Checked CI: `cf6c6dd` and `2a6a620` show as failed only because no hosted macOS arm64 runner took the job (GitHub
   reported capacity constraints). Linux and Windows passed. For `6ec036f`, Linux and Windows passed and macOS was queued.
 - Added custom ringtones (MP3 and WAV): pick, check, copy to the data folder, play, remove, delete on Restore defaults.
