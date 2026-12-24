@@ -145,8 +145,10 @@ pub fn show(
                 ui.horizontal(|ui| {
                     let mut done = t.done;
                     let check = ui.checkbox(&mut done, "");
+                    let action = if t.done { "Reopen" } else { "Mark complete" };
+                    let name = format!("{action}: {}", t.title);
                     check.widget_info(|| {
-                        egui::WidgetInfo::labeled(egui::Role::CheckBox, true, "Mark complete")
+                        egui::WidgetInfo::selected(egui::Role::CheckBox, true, t.done, &name)
                     });
                     if check.changed() {
                         list.toggle_done(t.id);
@@ -168,10 +170,12 @@ pub fn show(
                         notice = Some(format!("Now focusing on “{}”", t.title));
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("Delete").clicked() {
+                        let delete = format!("Delete task {}", t.title);
+                        if named(ui.button("Delete"), &delete).clicked() {
                             list.delete(t.id);
                         }
-                        if ui.button("Edit").clicked() {
+                        let edit = format!("Edit task {}", t.title);
+                        if named(ui.button("Edit"), &edit).clicked() {
                             *draft = Some(t.clone());
                         }
                         let shown = if t.done { t.estimate } else { t.pomos };

@@ -79,7 +79,12 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
                             s.ringtone.clone_from(&custom.id);
                             preview = Some(custom.id.clone());
                         }
-                        if ui.button("Remove").clicked() {
+                        let remove = ui.button("Remove");
+                        let name = format!("Remove ringtone {}", custom.name);
+                        remove.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::Button, true, &name)
+                        });
+                        if remove.clicked() {
                             removed = Some(custom.id.clone());
                         }
                     });
@@ -148,7 +153,9 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
         } else if ui.button("Restore defaults").clicked() {
             asking = true;
         }
-        close = ui.button("Close").clicked();
+        let closing = ui.button("Close");
+        crate::focus::on_open(&closing);
+        close = closing.clicked();
     });
     let open = !(close || reset_confirmed || modal.should_close());
     // Closing the dialog drops an unanswered question.
@@ -171,8 +178,13 @@ fn themes(ui: &mut egui::Ui, s: &mut Settings) {
             if ui.radio(selected == t.id, &t.name).clicked() {
                 s.theme.clone_from(&t.id);
             }
-            if list.len() > 1 && ui.small_button("x").on_hover_text("Remove theme").clicked() {
-                removed = Some(t.id.clone());
+            if list.len() > 1 {
+                let remove = ui.small_button("x").on_hover_text("Remove theme");
+                let name = format!("Remove theme {}", t.name);
+                remove.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
+                if remove.clicked() {
+                    removed = Some(t.id.clone());
+                }
             }
         }
     });

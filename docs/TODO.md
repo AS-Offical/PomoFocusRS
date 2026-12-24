@@ -17,7 +17,8 @@ State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `P
 - Themes and pictures: try them by hand. Other picture formats than PNG and JPEG.
 - Window: try memory, single instance and shortcuts by hand on each OS.
 - Notion import: try it with a real integration token and database.
-- Accessibility pass: dialog focus, labels on every icon button, focus ring everywhere, keyboard use.
+- Accessibility: try with a real screen reader on each OS. Toggles are still checkboxes, not switches. Focus return was
+  checked for Report and Settings only, not for the confirm, Notion, Projects or Templates panels.
 
 ## Visual match
 

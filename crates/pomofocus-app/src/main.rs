@@ -3,6 +3,7 @@
 
 mod audio;
 mod chrome;
+mod focus;
 mod images;
 mod instance;
 mod notion_ui;
@@ -161,6 +162,13 @@ fn text(ui: &Ui, at: egui::Pos2, s: &str, f: FontId, color: Color32, spacing: f3
     ui.painter().galley(rect.min, galley, color);
 }
 
+/// Gives painted text to screen readers.
+fn announce(ui: &Ui, at: egui::Pos2, key: &str, words: &str) {
+    let area = Rect::from_center_size(at, vec2(280.0, 16.0));
+    let response = ui.interact(area, ui.scope_id().with(key), egui::Sense::hover());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, words));
+}
+
 /// A painted button with an accessible name and a visible focus ring.
 fn button(ui: &mut Ui, rect: Rect, label: &str, fill: Color32) -> bool {
     let response = ui.interact(rect, ui.scope_id().with(label), egui::Sense::click());
@@ -193,11 +201,17 @@ struct App {
     clearing: bool,
     notion: Option<notion_ui::Notion>,
     on_top: bool,
+    /// Keeps keyboard focus sensible around dialogs.
+    focus: focus::Return,
     wallpaper: Option<egui::TextureHandle>,
     avatar: Option<egui::TextureHandle>,
 }
 
 impl App {
+    fn dialog_open(&self) -> bool {
+        self.settings_open || self.report_open || self.clearing || self.notion.is_some()
+    }
+
     /// F11 full screen, Ctrl or Cmd with Shift+T for always on top, Ctrl or Cmd with W to close.
     fn window_keys(&mut self, ctx: &egui::Context) {
         use egui::{Key, Modifiers, ViewportCommand, WindowLevel};
@@ -334,6 +348,10 @@ impl App {
             ui.painter().line(points, Stroke::new(5.0, p.accent));
         }
         let clock = format_clock(self.timer.remaining(now));
+        let area = Rect::from_center_size(c, vec2(240.0, 90.0));
+        let reading = ui.interact(area, ui.scope_id().with("clock"), egui::Sense::hover());
+        let spoken = format!("{}, {clock} remaining", self.timer.mode.label());
+        reading.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Timer, true, &spoken));
         text(
             ui,
             c - vec2(0.0, 13.0),
@@ -342,10 +360,12 @@ impl App {
             p.ink,
             -3.0,
         );
+        let meta = self.timer.meta_line(self.tasks.active_title());
+        announce(ui, c + vec2(0.0, 40.0), "meta", &meta);
         text(
             ui,
             c + vec2(0.0, 40.0),
-            &self.timer.meta_line(self.tasks.active_title()),
+            &meta,
             font("regular", 12.5),
             p.muted,
             0.0,
@@ -361,7 +381,7 @@ impl App {
             "START"
         };
         let space = ui.memory(|m| m.focused().is_none())
-            && !(self.settings_open || self.report_open || self.clearing || self.notion.is_some())
+            && !self.dialog_open()
             && self.view.draft.is_none()
             && ui.input(|i| i.key_pressed(egui::Key::Space));
         if button(ui, start, "Start or pause", p.accent) || space {
@@ -391,10 +411,12 @@ impl App {
             }
             chrome::icon(ui, r.center(), short, p.muted);
         }
+        let session = self.timer.session_line();
+        announce(ui, pos2(mid, top + 499.0), "session", &session);
         text(
             ui,
             pos2(mid, top + 499.0),
-            &self.timer.session_line(),
+            &session,
             font("ui", 12.0),
             p.muted,
             0.0,
@@ -403,10 +425,17 @@ impl App {
 }
 
 impl eframe::App for App {
+    /// Window geometry is remembered. Scroll positions and open panels are not.
+    fn persist_egui_memory(&self) -> bool {
+        false
+    }
+
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let now = chrono::Utc::now().timestamp_millis();
         let day = chrono::Local::now().format("%Y-%m-%d").to_string();
         let title = self.tasks.active_title().to_owned();
+        let dialog = self.dialog_open();
+        self.focus.track(ui.ctx(), dialog);
         self.window_keys(ui.ctx());
         if store::file("").is_some_and(|folder| instance::woken(&folder)) {
             ui.ctx()
@@ -509,7 +538,9 @@ impl eframe::App for App {
                             self.dirty = true;
                             self.clearing = false;
                         }
-                        if ui.button("Cancel").clicked() {
+                        let cancel = ui.button("Cancel");
+                        focus::on_open(&cancel);
+                        if cancel.clicked() {
                             self.clearing = false;
                         }
                     });
@@ -640,6 +671,7 @@ fn main() -> eframe::Result {
                 clearing: false,
                 notion: None,
                 on_top: false,
+                focus: focus::Return::default(),
                 wallpaper: images::load(&cc.egui_ctx, images::WALLPAPER),
                 avatar: images::load(&cc.egui_ctx, images::AVATAR),
                 audio: audio::Audio::default(),

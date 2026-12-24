@@ -53,6 +53,11 @@ pub fn show(
                 egui::pos2(cx + 12.0, bottom),
             );
             ui.painter().rect_filled(bar, 4.0, accent);
+            let column =
+                Rect::from_center_size(egui::pos2(cx, rect.center().y), vec2(slot, rect.height()));
+            let response = ui.interact(column, ui.scope_id().with(i), Sense::hover());
+            let spoken = format!("{}: {} minutes of focus", day.label, day.minutes);
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &spoken));
             let font = egui::FontId::proportional(11.0);
             ui.painter().text(
                 egui::pos2(cx, bar.top() - 2.0),
@@ -79,7 +84,9 @@ pub fn show(
             if ui.button("Clear history").clicked() {
                 action = Action::Clear;
             }
-            if ui.button("Close").clicked() {
+            let close = ui.button("Close");
+            crate::focus::on_open(&close);
+            if close.clicked() {
                 action = Action::Close;
             }
         });

@@ -100,11 +100,12 @@ pub fn show(ctx: &egui::Context, state: &mut Notion, list: &mut TaskList) -> (bo
         ui.set_width(320.0);
         ui.heading("Import from Notion");
         ui.label("Your token is sent only to Notion and is never saved.");
-        ui.add(
+        let token = ui.add(
             egui::TextEdit::singleline(&mut state.token)
                 .password(true)
                 .hint_text("Internal integration token"),
         );
+        crate::focus::on_open(&token);
         ui.add(egui::TextEdit::singleline(&mut state.source).hint_text("Data source ID"));
         ui.label("In Notion, share the database with your integration and give it read access.");
         ui.label(&state.status);

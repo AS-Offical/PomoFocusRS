@@ -135,6 +135,15 @@ pub fn icon(ui: &Ui, c: Pos2, name: &str, color: Color32) {
     }
 }
 
+/// The ring around a header or toolbar button that has keyboard focus.
+fn focus_ring(ui: &Ui, r: Rect, response: &eframe::egui::Response) {
+    if response.has_focus() {
+        let stroke = Stroke::new(2.0, Color32::WHITE);
+        ui.painter()
+            .rect_stroke(r.expand(3.0), 23.0, stroke, StrokeKind::Outside);
+    }
+}
+
 fn pill(ui: &Ui, c: Pos2, width: f32) {
     let r = Rect::from_center_size(c, vec2(width, 40.0));
     ui.painter()
@@ -175,17 +184,20 @@ pub fn header(
     );
     let wide = width >= 600.0;
     let mut clicks = HeaderClicks::default();
-    let mut x = right;
+    // Listed left to right, which is also the Tab order.
     // Q5: no hard-coded initial in the avatar circle.
-    for (name, label, w) in [
-        ("sound", "", 40.0),
-        ("avatar", "", 40.0),
-        ("image", "", 40.0),
-        ("settings", "Settings", 110.0),
+    let buttons = [
         ("report", "Report", 100.0),
-    ] {
-        let w = if wide { w } else { 40.0 };
-        let c = pos2(x - w / 2.0, y);
+        ("settings", "Settings", 110.0),
+        ("image", "", 40.0),
+        ("avatar", "", 40.0),
+        ("sound", "", 40.0),
+    ]
+    .map(|(name, label, w)| (name, label, if wide { w } else { 40.0 }));
+    let total: f32 = buttons.iter().map(|b| b.2 + 8.0).sum::<f32>() - 8.0;
+    let mut x = right - total;
+    for (name, label, w) in buttons {
+        let c = pos2(x + w / 2.0, y);
         pill(ui, c, w);
         let title = match name {
             "settings" => Some("Settings"),
@@ -202,6 +214,7 @@ pub fn header(
             hit.widget_info(|| {
                 eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, title)
             });
+            focus_ring(ui, r, &hit);
             match name {
                 "settings" => clicks.settings = hit.clicked(),
                 "report" => clicks.report = hit.clicked(),
@@ -236,7 +249,7 @@ pub fn header(
             };
             icon(ui, c, shown, Color32::WHITE);
         }
-        x -= w + 8.0;
+        x += w + 8.0;
     }
     clicks
 }
@@ -254,11 +267,11 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
         0.0,
     );
     // The Notion logo is a trademark file, so a plain "N" stands in.
-    for (i, name) in ["more", "sort", "templates", "notion", "grid"]
+    for (i, name) in ["grid", "notion", "templates", "sort", "more"]
         .into_iter()
         .enumerate()
     {
-        let c = pos2(mid + half - 22.0 - 48.0 * i as f32, y);
+        let c = pos2(mid + half - 214.0 + 48.0 * i as f32, y);
         pill(ui, c, 40.0);
         let title = match name {
             "more" => Some("Clear completed tasks"),
@@ -276,6 +289,7 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
             hit.widget_info(|| {
                 eframe::egui::WidgetInfo::labeled(eframe::egui::Role::Button, true, title)
             });
+            focus_ring(ui, r, &hit);
             if hit.clicked() {
                 clicked = Some(name);
             }

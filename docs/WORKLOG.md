@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-24
 
+- Accessibility pass (new `app/src/focus.rs` with a test): dialog focus in and out, focus rings, Tab order, spoken names.
+  Also stopped persisting egui memory, which had reopened the page partly scrolled. Keyboard use of Report and Settings
+  was checked under a virtual display. No screen reader was run.
 - Added a calendar popup for the due date (new `core/src/calendar.rs` with tests). Under a virtual display on Linux,
   choosing a day filled the field and Esc closed only the calendar.
 - Added OGG and M4A ringtones (`lewton`, `ruaac`, new `core/src/m4a.rs`). Tests decode two short tones generated with
