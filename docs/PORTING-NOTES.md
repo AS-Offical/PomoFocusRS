@@ -142,7 +142,7 @@ Appearance (Light/Dark/Auto), wallpaper, theme grid, add/remove custom theme · 
 `Reset all settings and erase tasks, projects, templates, wallpaper, profile picture, and report history?`).
 Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
-- [ ] Partly (no custom ringtones, wallpaper, custom themes or Restore defaults). All of the above, with the same defaults as `defaults` in `index.html`:
+- [ ] Partly (no custom ringtones, wallpaper or custom themes). All of the above, with the same defaults as `defaults` in `index.html`:
       `appearance light, soundOn true, uiSounds true, volume .85, ringtone alarm-acapella, durations 25/5/15,
       autoBreak false, autoFocus false, ticking false, alarm true, notification true, goal 8, longInterval 4,
       checkToBottom true, autoCheck false, theme tomato, dimWhenRunning false`.

@@ -13,6 +13,8 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 - Q7 kept: skipping a focus session always leads to a short break and is never credited.
 - Changing a duration only updates an idle timer when that mode's own length changed (the original reset any idle timer).
 
+- Restore defaults in Settings asks for confirmation inside the dialog, then erases settings, timer, tasks and history.
+
 ## Timer screen (unreleased)
 
 - Timer card with mode tabs, ring, clock, Start, Reset, Skip and Space shortcut.

@@ -14,9 +14,9 @@ State on 2026-12-24, after commit `491f46e`. The item by item checklist is in `P
 - Custom ringtones (file up to 3 MB and 60 seconds). `rfd` (MIT) was being looked at for the file picker, and might also
   replace the Downloads folder CSV export with a save dialog. It has not been added or tried. Check which formats can be
   decoded without MPL or GPL code.
-- Q4: Reset all must also delete custom ringtones. Reset all is not built yet.
+- Q4: Restore defaults must also delete custom ringtones once they exist (see `core/src/reset.rs`).
 - Tasks: projects, notes, templates (Q6), the toolbar buttons, a date picker with validation, toasts.
-- Themes: custom themes, wallpapers, avatar picture, Restore defaults.
+- Themes: custom themes, wallpapers, avatar picture.
 - Window: remembered size and position, single instance, always on top, full screen.
 - Notion import.
 - Accessibility pass: dialog focus, labels on every icon button, focus ring everywhere, keyboard use.

@@ -4,6 +4,7 @@
 
 pub mod lossy;
 pub mod report;
+pub mod reset;
 pub mod settings;
 pub mod sound;
 pub mod tasks;

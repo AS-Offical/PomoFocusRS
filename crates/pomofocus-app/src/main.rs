@@ -365,6 +365,13 @@ impl eframe::App for App {
                 self.timer.settings_changed(&old, &self.settings);
                 self.dirty = true;
             }
+            if result.reset {
+                (self.settings, self.timer, self.tasks) = pomofocus_core::reset::fresh();
+                self.draft = None;
+                self.export_note = None;
+                self.audio.stop_alarm();
+                self.dirty = true;
+            }
         }
         if self.report_open {
             let done = self.tasks.items.iter().filter(|t| t.done).count();

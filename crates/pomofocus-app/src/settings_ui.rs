@@ -1,7 +1,7 @@
 //! Settings dialog. Custom ringtones are not built yet.
 
 use eframe::egui::{self, Color32, Slider};
-use pomofocus_core::{settings, sound, Appearance, Settings};
+use pomofocus_core::{reset, settings, sound, Appearance, Settings};
 
 /// Built-in themes: id, name, background, darker background, accent.
 pub const THEMES: [(&str, &str, u32, u32, u32); 5] = [
@@ -23,11 +23,16 @@ pub struct Response {
     /// A ringtone to play now.
     pub preview: Option<&'static str>,
     pub volume_released: bool,
+    /// The user confirmed "Restore defaults".
+    pub reset: bool,
 }
 
 pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
     let (mut close, mut volume_released) = (false, false);
     let mut preview = None;
+    let mut reset_confirmed = false;
+    let asking_id = egui::Id::unique("confirm-reset");
+    let mut asking = ctx.data(|d| d.get_temp::<bool>(asking_id).unwrap_or(false));
     let modal = egui::Modal::new(egui::Id::unique("settings")).show(ctx, |ui| {
         ui.set_width(320.0);
         egui::ScrollArea::vertical()
@@ -89,11 +94,27 @@ pub fn show(ctx: &egui::Context, s: &mut Settings) -> Response {
                     }
                 });
             });
+        ui.separator();
+        if asking {
+            ui.label(reset::CONFIRM);
+            ui.horizontal(|ui| {
+                reset_confirmed = ui.button("Erase everything").clicked();
+                if ui.button("Cancel").clicked() {
+                    asking = false;
+                }
+            });
+        } else if ui.button("Restore defaults").clicked() {
+            asking = true;
+        }
         close = ui.button("Close").clicked();
     });
+    let open = !(close || reset_confirmed || modal.should_close());
+    // Closing the dialog drops an unanswered question.
+    ctx.data_mut(|d| d.insert_temp(asking_id, asking && open));
     Response {
-        open: !(close || modal.should_close()),
+        open,
         preview,
         volume_released,
+        reset: reset_confirmed,
     }
 }
