@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-25
 
+- Visual match: added the leaf on the logo and put the session line's words in the data font. The only `brand-icon` in the
+  original is on the Notion button, so the header logo needs no artwork.
 - Visual match: task rows now follow the original (round tick, one sub line, dots and count, a menu button that opens the
   editor). Delete moved into the editor, shown only for saved tasks, as in the original. Long titles are cut with an
   ellipsis. Editor fields are taller. Clicked on Linux: menu, Delete and tick.

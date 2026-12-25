@@ -174,6 +174,10 @@ pub fn header(
         12.0,
         Color32::from_rgb(0xff, 0xd9, 0xcc),
     );
+    // The leaf on top.
+    let leaf = Rect::from_center_size(pos2(left + 12.5, y - 11.5), vec2(9.0, 6.0));
+    ui.painter()
+        .rect_filled(leaf, 3.0, Color32::from_rgb(0x9b, 0xc5, 0x9f));
     text(
         ui,
         pos2(left + 84.0, y + 1.0),

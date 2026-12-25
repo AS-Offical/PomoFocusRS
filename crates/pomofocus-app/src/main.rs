@@ -414,14 +414,16 @@ impl App {
         }
         let session = self.timer.session_line();
         announce(ui, pos2(mid, top + 499.0), "session", &session);
-        text(
-            ui,
-            pos2(mid, top + 499.0),
-            &session,
-            font("ui", 12.0),
-            p.muted,
-            0.0,
-        );
+        // The count is plain and the words are in the data font, as in the original.
+        let (count, words) = session.split_at(session.find("\u{b7} ").map_or(0, |i| i + 3));
+        let mut line = egui::text::LayoutJob::default();
+        let plain = egui::TextFormat::simple(font("ui", 12.0), p.muted);
+        let data = egui::TextFormat::simple(font("clock", 12.0), p.ink);
+        line.append(count, 0.0, plain);
+        line.append(words, 0.0, data);
+        let galley = ui.painter().layout_job(line);
+        let at = Align2::CENTER_CENTER.anchor_size(pos2(mid, top + 499.0), galley.size());
+        ui.painter().galley(at.min, galley, p.muted);
     }
 }
 
