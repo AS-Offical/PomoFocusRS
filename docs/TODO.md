@@ -22,7 +22,6 @@ State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `P
 
 ## Visual match
 
-- Task rows: match their layout to the original more closely.
 - Report and Settings: rebuilt to match; check dim, and Report in dark.
 - Logo and session line font.
 - Icons are hand drawn. Find the source and licence of the original's icons.

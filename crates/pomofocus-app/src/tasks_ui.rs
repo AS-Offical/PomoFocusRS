@@ -1,5 +1,6 @@
 //! Task rows and the inline editor.
 
+use crate::kit;
 use eframe::egui::{self, Color32, RichText, Ui};
 use pomofocus_core::{
     calendar::{self, Date, Month},
@@ -137,20 +138,16 @@ pub fn show(
         };
         egui::Frame::new()
             .fill(fill)
-            .corner_radius(16)
-            .inner_margin(12)
+            .corner_radius(18)
+            .inner_margin(egui::Margin::symmetric(16, 12))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 let ink = ui.visuals().text_color();
                 ui.horizontal(|ui| {
-                    let mut done = t.done;
-                    let check = ui.checkbox(&mut done, "");
+                    ui.spacing_mut().item_spacing.x = 13.0;
                     let action = if t.done { "Reopen" } else { "Mark complete" };
                     let name = format!("{action}: {}", t.title);
-                    check.widget_info(|| {
-                        egui::WidgetInfo::selected(egui::Role::CheckBox, true, t.done, &name)
-                    });
-                    if check.changed() {
+                    if kit::check(ui, t.done, &name).clicked() {
                         list.toggle_done(t.id);
                         notice = Some(if t.done {
                             "Task reopened".into()
@@ -158,24 +155,9 @@ pub fn show(
                             "Task complete. Nicely done.".into()
                         });
                     }
-                    let mut title = RichText::new(&t.title).size(15.0);
-                    if t.done {
-                        title = title.strikethrough();
-                    }
-                    if ui
-                        .add(egui::Label::new(title).sense(egui::Sense::click()))
-                        .clicked()
-                    {
-                        list.active = Some(t.id);
-                        notice = Some(format!("Now focusing on “{}”", t.title));
-                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let delete = format!("Delete task {}", t.title);
-                        if named(ui.button("Delete"), &delete).clicked() {
-                            list.delete(t.id);
-                        }
                         let edit = format!("Edit task {}", t.title);
-                        if named(ui.button("Edit"), &edit).clicked() {
+                        if kit::more(ui, &edit).clicked() {
                             *draft = Some(t.clone());
                         }
                         let shown = if t.done { t.estimate } else { t.pomos };
@@ -191,17 +173,37 @@ pub fn show(
                                 ui.painter().circle_stroke(centre, 3.0, (1.0, ink));
                             }
                         }
+                        let copy = egui::Layout::top_down(egui::Align::Min);
+                        ui.with_layout(copy, |ui| {
+                            ui.spacing_mut().item_spacing.y = 4.0;
+                            let mut title = RichText::new(&t.title).font(kit::named("ui", 14.5));
+                            if t.done {
+                                title = title.strikethrough().color(kit::muted(ui));
+                            }
+                            let title = egui::Label::new(title)
+                                .truncate()
+                                .sense(egui::Sense::click());
+                            if ui.add(title).clicked() {
+                                list.active = Some(t.id);
+                                notice = Some(format!("Now focusing on “{}”", t.title));
+                            }
+                            // Q3: tag and due date are visible in the list.
+                            let details = t.details().unwrap_or_default();
+                            let parts = [&t.project, &t.note, &details];
+                            let sub: Vec<&str> = parts
+                                .into_iter()
+                                .map(String::as_str)
+                                .filter(|s| !s.is_empty())
+                                .collect();
+                            if !sub.is_empty() {
+                                let sub = RichText::new(sub.join(" \u{b7} "))
+                                    .size(11.5)
+                                    .color(kit::muted(ui));
+                                ui.add(egui::Label::new(sub).truncate());
+                            }
+                        });
                     });
                 });
-                // Q3: tag and due date are visible in the list.
-                if let Some(details) = t.details() {
-                    ui.small(details);
-                }
-                for extra in [&t.project, &t.note] {
-                    if !extra.is_empty() {
-                        ui.small(extra);
-                    }
-                }
             });
     }
     let mut close = false;
@@ -212,10 +214,13 @@ pub fn show(
             .inner_margin(14)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing.y = 9.0;
+                ui.spacing_mut().button_padding = egui::vec2(14.0, 8.0);
                 let field = |ui: &mut Ui, value: &mut String, hint: &str, width: f32| {
                     ui.add(
                         egui::TextEdit::singleline(value)
                             .hint_text(hint)
+                            .margin(egui::vec2(11.0, 10.0))
                             .desired_width(width),
                     );
                 };
@@ -227,7 +232,7 @@ pub fn show(
                 );
                 field(ui, &mut task.tag, "Tag", f32::INFINITY);
                 ui.horizontal(|ui| {
-                    let width = ui.available_width() - 100.0;
+                    let width = ui.available_width() - 130.0;
                     field(ui, &mut task.due, "Due date (YYYY-MM-DD)", width);
                     due_picker(ui, &mut task.due, today);
                 });
@@ -271,6 +276,11 @@ pub fn show(
                         });
                     }
                     close = (save && list.save(task.clone())) || ui.button("Cancel").clicked();
+                    let existing = list.items.iter().any(|t| t.id == task.id);
+                    if existing && ui.button("Delete").clicked() {
+                        list.delete(task.id);
+                        close = true;
+                    }
                 });
             });
     } else if ui

@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-25
 
+- Visual match: task rows now follow the original (round tick, one sub line, dots and count, a menu button that opens the
+  editor). Delete moved into the editor, shown only for saved tasks, as in the original. Long titles are cut with an
+  ellipsis. Editor fields are taller. Clicked on Linux: menu, Delete and tick.
 - Visual match: rebuilt Settings from the original's markup (sections, title and hint rows, switches, timer boxes, chips
   for ringtones and themes, Done button). The premium banner stays out (Q2), as does the Motion row, which only reported
   a browser setting. Shared dialog parts moved to `kit.rs`. Screenshotted on Linux at 900 (light, dark) and 430 (light);

@@ -116,3 +116,41 @@ pub fn primary(ui: &mut Ui, label: &str) -> Response {
             .min_size(vec2(80.0, 36.0)),
     )
 }
+
+/// The round tick box on a task row.
+pub fn check(ui: &mut Ui, done: bool, name: &str) -> Response {
+    let (rect, response) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, done, name));
+    let centre = rect.center();
+    let painter = ui.painter();
+    if done {
+        painter.circle_filled(centre, 11.0, accent(ui));
+        let tick = [vec2(-5.0, 0.0), vec2(-1.5, 3.5), vec2(5.0, -3.5)].map(|v| centre + v);
+        painter.line(tick.to_vec(), Stroke::new(2.0, Color32::WHITE));
+    } else {
+        painter.circle_stroke(
+            centre,
+            10.0,
+            Stroke::new(2.0, muted(ui).gamma_multiply(0.6)),
+        );
+    }
+    if response.has_focus() {
+        painter.circle_stroke(centre, 14.0, Stroke::new(2.0, accent(ui)));
+    }
+    response
+}
+
+/// A borderless button showing three dots.
+pub fn more(ui: &mut Ui, name: &str) -> Response {
+    let (rect, response) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    if response.hovered() || response.has_focus() {
+        let fill = ui.visuals().extreme_bg_color;
+        ui.painter().circle_filled(rect.center(), 16.0, fill);
+    }
+    for x in [-6.0, 0.0, 6.0] {
+        let dot = rect.center() + vec2(x, 0.0);
+        ui.painter().circle_filled(dot, 1.8, muted(ui));
+    }
+    response
+}
