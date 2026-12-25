@@ -13,7 +13,7 @@ under the Royalty-free licence, which is free for desktop apps **only if the app
 `AboutSlint` widget or the Slint badge). A fork of an MIT project would have to pick its own Slint licence.
 That is not "MIT all the way down", so it was rejected even though the prototype showed the best design fidelity.
 
-**What the prototype showed (kept as evidence in `prototypes/slint-timer/` and `docs/prototypes/slint-*.png`):** ring,
+**What the prototype showed (kept as evidence in the git history of `prototypes/slint-timer/` and `docs/prototypes/slint-*.png`):** ring,
 pill tabs, press-edge button, letter-spacing, animated colours and an offset radial gradient were all achievable;
 the software renderer showed faint vertical banding in the gradient; cold release build 4.5 min on 1 CPU; 16 MB binary.
 The prototype is not part of the workspace and will be deleted before `v0.1.0`.

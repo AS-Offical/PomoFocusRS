@@ -29,6 +29,5 @@ State on 2026-12-24, after commit `eb0af53`. The item by item checklist is in `P
 ## Before the next release and 1.0
 
 - Check the licence of `assets/sounds/`, or replace the files. They are now built into the program.
-- Rewrite `RELEASE_NOTES.md`, bump the version and release.
-- Packaging: Windows installer and portable, macOS dmg, Linux AppImage, deb, rpm.
-- Remove `prototypes/`.
+- Bump the version and tag the release.
+- Install and start each package on a real machine.

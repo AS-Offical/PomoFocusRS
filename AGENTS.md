@@ -25,7 +25,6 @@ Current state: the timer, tasks, report, CSV export and a basic Settings dialog,
 | `docs/WORKLOG.md` | What has been done, newest first |
 | `docs/DECISIONS.md` | Why each technology was chosen. Add an entry when you make a lasting decision. |
 | `docs/reference/` | Captures and computed styles from the original app, the visual ground truth |
-| `prototypes/` | Toolkit experiments. Not part of the workspace and not built by CI. |
 | `.github/workflows/` | `ci.yml` (fmt, clippy, tests on three OSes) and `release.yml` (builds, Arch package, GitHub release) |
 
 ## Commands

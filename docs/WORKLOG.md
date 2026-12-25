@@ -4,6 +4,9 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-25
 
+- Packaging: added deb and rpm (nfpm 2.49.0), AppImage (appimagetool 1.9.1), macOS dmg and a Windows Inno Setup
+  installer to the Release workflow; downloaded tools are pinned by checksum. appimagetool still fetches its own runtime.
+  Removed `prototypes/` (kept in git history) and rewrote the release notes. No release was published.
 - Visual match: added the leaf on the logo and put the session line's words in the data font. The only `brand-icon` in the
   original is on the Notion button, so the header logo needs no artwork.
 - Visual match: task rows now follow the original (round tick, one sub line, dots and count, a menu button that opens the

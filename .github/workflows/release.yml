@@ -58,10 +58,35 @@ jobs:
           else
             tar czf "$NAME.tar.gz" "$NAME"
           fi
+      - name: Linux deb, rpm and AppImage
+        if: runner.os == 'Linux'
+        run: |
+          VERSION="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)"/\1/')"
+          packaging/linux/build.sh "$VERSION" dist
+      - name: macOS dmg
+        if: runner.os == 'macOS'
+        run: |
+          VERSION="$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)"/\1/')"
+          packaging/macos/build.sh "$VERSION" "dist/pomofocus-$VERSION-${{ matrix.label }}.dmg"
+      - name: Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.label }}
-          path: dist/*.${{ matrix.ext }}
+          path: |
+            dist/*.${{ matrix.ext }}
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/*.dmg
+            dist/*.exe
 
   arch:
     name: arch package

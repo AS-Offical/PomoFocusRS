@@ -24,14 +24,14 @@ The goal is the same app, the same look and the same data privacy, with the bugs
 
 ## Status
 
-PomoFocusRS is at an early stage. The `main` branch has a working timer and tasks. The only release so far, 0.1.0, is older: its binary opens a window and nothing more. Build from source to try the current state.
+PomoFocusRS is at an early stage. The `main` branch has the features below. The only release so far, 0.1.0, is older: its binary opens a window and nothing more. Build from source to try the current state.
 
 | | |
 | --- | --- |
-| Working on `main` | Timer (three modes, skip, auto-start), tasks, a report for the last seven days with CSV export, a Settings dialog with light, dark, auto and five colour themes, alarm and button sounds, desktop notifications, state saved between launches |
-| Not built yet | Installers |
+| Working on `main` | Timer (three modes, skip, auto-start), tasks, projects and templates, a report for the last seven days with CSV export, light, dark, auto, colour themes and wallpaper, custom ringtones, Notion import, alarm and button sounds, desktop notifications, state saved between launches |
+| Not released yet | Installers and Linux packages (deb, rpm, AppImage), built by the Release workflow |
 
-Only the light theme at 900x820 has been compared with the original, by eye. Windows and macOS builds are compiled and tested by CI but have not been run by hand. The showcase and screenshots below show the original PomoFocus, which this port is built to match. Progress is tracked in [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
+The layouts have been compared with the original by eye on Linux only. Windows and macOS builds are compiled and tested by CI but have not been run by hand. The showcase and screenshots below show the original PomoFocus, which this port is built to match. Progress is tracked in [docs/PORTING-NOTES.md](docs/PORTING-NOTES.md).
 
 ## Showcase
 
@@ -127,16 +127,15 @@ Keep `Cargo.lock` committed. Pinned dependency versions matter here: a recent `o
 crates/pomofocus-core/   timer, accounting, tasks, reports, settings (no UI, no OS code)
 crates/pomofocus-app/    the egui desktop app
 assets/                  fonts, icon, sounds
-packaging/               Arch PKGBUILD, desktop entry, icon sizes
+packaging/               Arch, deb, rpm, AppImage, Windows and macOS packaging
 docs/                    porting notes, design decisions, reference captures
-prototypes/              toolkit experiments, kept as evidence and not part of the build
 ```
 
 [docs/DECISIONS.md](docs/DECISIONS.md) records why egui was chosen and why Slint was ruled out (its licence would stop the binary from being plain MIT).
 
 ## Releasing
 
-Push a tag like `v0.1.0`. The release workflow builds Windows, macOS (both architectures) and Linux archives plus the Arch package, then publishes them with a `SHA256SUMS.txt`. Versions below 1.0 are marked as pre-releases.
+Push a tag like `v0.1.0`. The release workflow builds Windows, macOS (both architectures) and Linux archives, a Windows installer, macOS dmg files, deb, rpm, AppImage and the Arch package, then publishes them with a `SHA256SUMS.txt`. Versions below 1.0 are marked as pre-releases.
 
 ## Licence
 
