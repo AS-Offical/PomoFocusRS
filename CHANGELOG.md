@@ -5,6 +5,7 @@ Deviations from the original PomoFocus are listed here so they can be traced to 
 
 ## Unreleased
 
+- Settings now follows the original's layout, with sections, hints and switches.
 - The Report dialog now follows the original's layout, with the date, stat tiles and note text.
 - Core: timestamp-based timer, modes, pause, resume, reset, skip, auto-start, session accounting, long-break cycle,
   settings with defaults and clamping, tolerant JSON loading. No UI yet.

@@ -6,6 +6,7 @@ mod chrome;
 mod focus;
 mod images;
 mod instance;
+mod kit;
 mod notion_ui;
 mod report_ui;
 mod settings_ui;

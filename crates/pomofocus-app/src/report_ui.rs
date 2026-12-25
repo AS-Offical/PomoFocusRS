@@ -1,6 +1,7 @@
 //! Report dialog: last seven days, totals, CSV export.
 
-use eframe::egui::{self, vec2, Color32, FontFamily, FontId, Rect, RichText, Sense};
+use crate::kit;
+use eframe::egui::{self, vec2, Rect, RichText, Sense};
 use pomofocus_core::{
     calendar::Date,
     report::{bar_label, to_csv, Report},
@@ -27,11 +28,9 @@ pub fn show(
     note: Option<&str>,
 ) -> Action {
     let mut action = Action::None;
-    let width = (ctx.content_rect().width() - 68.0).clamp(260.0, 458.0);
+    let width = kit::width(ctx);
     let visuals = ctx.global_style().visuals.clone();
-    let frame = egui::Frame::popup(&ctx.global_style())
-        .inner_margin(26)
-        .corner_radius(26);
+    let frame = kit::frame(ctx);
     let id = egui::Id::unique("report");
     let modal = egui::Modal::new(id).frame(frame).show(ctx, |ui| {
         ui.set_width(width);
@@ -40,23 +39,9 @@ pub fn show(
             .unwrap_or_else(|| visuals.text_color());
         let muted = ink.gamma_multiply(0.7);
         let accent = visuals.selection.stroke.color;
-        let named = |name: &str, size: f32| FontId::new(size, FontFamily::Name(name.into()));
-        ui.horizontal(|ui| {
-            ui.label(RichText::new("Your focus report").font(named("brand", 24.0)));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let x = egui::Button::new(RichText::new("\u{d7}").size(18.0))
-                    .corner_radius(17)
-                    .min_size(vec2(34.0, 34.0));
-                let x = ui.add(x);
-                x.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::Role::Button, true, "Close report")
-                });
-                if x.clicked() {
-                    action = Action::Close;
-                }
-            });
-        });
-        ui.separator();
+        if kit::header(ui, "Your focus report", "Close report") {
+            action = Action::Close;
+        }
         ui.add_space(10.0);
         let Some(report) = Report::build(records, today) else {
             ui.label("Today's date could not be read.");
@@ -90,10 +75,10 @@ pub fn show(
             let at = tile.min + vec2(12.0, 12.0);
             let top = egui::Align2::LEFT_TOP;
             ui.painter()
-                .text(at, top, &value, named("clock", 23.0), ink);
+                .text(at, top, &value, kit::named("clock", 23.0), ink);
             let below = at + vec2(0.0, 31.0);
             ui.painter()
-                .text(below, top, name, named("regular", 10.0), muted);
+                .text(below, top, name, kit::named("regular", 10.0), muted);
             let area = ui.interact(tile, ui.scope_id().with(name), Sense::hover());
             let spoken = format!("{name}: {value}");
             area.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &spoken));
@@ -128,7 +113,7 @@ pub fn show(
             let spoken = format!("{}: {} minutes of focus", day.label, day.minutes);
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &spoken));
             let base = egui::Align2::CENTER_BOTTOM;
-            let font = named("regular", 11.0);
+            let font = kit::named("regular", 11.0);
             let above = egui::pos2(cx, bar.top() - 4.0);
             let value = bar_label(day.minutes);
             ui.painter().text(above, base, value, font.clone(), muted);
@@ -149,11 +134,7 @@ pub fn show(
             if ui.add(plain("Clear history")).clicked() {
                 action = Action::Clear;
             }
-            let close = RichText::new("Close").color(Color32::WHITE);
-            let close = egui::Button::new(close)
-                .fill(accent)
-                .min_size(vec2(80.0, 36.0));
-            let close = ui.add(close);
+            let close = kit::primary(ui, "Close");
             crate::focus::on_open(&close);
             if close.clicked() {
                 action = Action::Close;
