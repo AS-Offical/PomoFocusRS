@@ -4,7 +4,6 @@ State on 2026-12-25. The item by item checklist is in `PORTING-NOTES.md`.
 
 ## Owner decisions, before a release
 
-- Check the licence of `assets/sounds/`, or replace the files. They are built into the program.
 - Confirm `webpki-roots` (CDLA-Permissive-2.0).
 
 ## Hand checks on each system

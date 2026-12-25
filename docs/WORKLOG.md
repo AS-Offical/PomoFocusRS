@@ -4,6 +4,8 @@ Every action, fix and change, newest first. Say what was checked and what was no
 
 ## 2026-12-25
 
+- The owner confirmed permission to release the alarm sounds.
+- The Notion import button shows the Notion logo, from an SVG the owner supplied, rendered to `assets/icons/notion.png`.
 - Packaging: added deb and rpm (nfpm 2.49.0), AppImage (appimagetool 1.9.1), macOS dmg and a Windows Inno Setup
   installer to the Release workflow; downloaded tools are pinned by checksum. appimagetool still fetches its own runtime.
   Removed `prototypes/` (kept in git history) and rewrote the release notes. No release was published.

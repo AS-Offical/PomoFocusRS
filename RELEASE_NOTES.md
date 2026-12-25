@@ -27,4 +27,4 @@ This is a pre-release. Windows and macOS builds are compiled by CI but have not 
 
 - Builds are unsigned. On macOS, right-click the app and choose Open the first time. Windows SmartScreen may show a warning.
 - The Linux packages are built on Ubuntu 24.04 and need a system at least that new. The AppImage uses the system's sound and window libraries.
-- The bundled fonts are under the SIL Open Font Licence 1.1. The alarm sounds from the original project still need a licence check.
+- The bundled fonts are under the SIL Open Font Licence 1.1. The Notion logo belongs to Notion Labs and marks the import button only.

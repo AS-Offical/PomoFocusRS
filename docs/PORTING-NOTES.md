@@ -183,8 +183,8 @@ Toggles are switches (`role=switch`); radio groups are `role=radiogroup`.
 
 ## 11. Assets, fonts, licences
 
-- [ ] Partly (built into the binary, licence unchecked). `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
-      **Sound licence is an open item in the reference** (`PLAN.md`); keep the same warning in the README.
+- [x] Built into the binary; the owner confirmed permission to release them (2026-12-25). `sounds/*.mp3` (5 alarms + `click.mp3`, ~290 KB total) and `build/icon.png` (1024², RGBA) are reused.
+      The README says the permission does not extend to forks.
 - [ ] Partly (bundled with OFL texts, not re-checked against upstream). Fonts: the reference loads **DM Sans** (UI), **DM Mono** (clock), **Fraunces** (display/titles) from Google Fonts at
       runtime. All three are published under the SIL OFL 1.1 on Google Fonts, which permits bundling; this must be
       re-verified against each family's upstream repository and the OFL text shipped with the binary. Remote fonts are not

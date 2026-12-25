@@ -18,10 +18,9 @@ Release run at the same commit built every package. Nothing has been released si
 
 ## Left, and it needs the owner
 
-1. Alarm sound licence: confirm the files in `assets/sounds/` may be redistributed, or replace them. This blocks release.
-2. Hand checks on real Windows, macOS and Linux desktops: see `TODO.md`.
-3. Confirm `webpki-roots` (CDLA-Permissive-2.0) is acceptable.
-4. Then bump the version and push a tag.
+1. Hand checks on real Windows, macOS and Linux desktops: see `TODO.md`.
+2. Confirm `webpki-roots` (CDLA-Permissive-2.0) is acceptable.
+3. Then bump the version and push a tag.
 
 ## Notes
 

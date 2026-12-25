@@ -270,7 +270,6 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
         Color32::WHITE,
         0.0,
     );
-    // The Notion logo is a trademark file, so a plain "N" stands in.
     for (i, name) in ["grid", "notion", "templates", "sort", "more"]
         .into_iter()
         .enumerate()
@@ -299,10 +298,34 @@ pub fn tasks(ui: &Ui, mid: f32, y: f32, width: f32) -> Option<&'static str> {
             }
         }
         if name == "notion" {
-            text(ui, c, "N", font("brand", 18.0), Color32::WHITE, 0.0);
+            notion_logo(ui, c);
         } else {
             icon(ui, c, name, Color32::WHITE);
         }
     }
     clicked
+}
+
+/// The Notion logo, decoded once and kept as a texture. Notion owns the mark; it
+/// is shown only on the button that imports from Notion.
+fn notion_logo(ui: &eframe::egui::Ui, centre: eframe::egui::Pos2) {
+    use eframe::egui::{Id, TextureHandle, TextureOptions};
+    let id = Id::unique("notion-logo");
+    let cached: Option<TextureHandle> = ui.data(|d| d.get_temp(id));
+    let texture = cached.or_else(|| {
+        let bytes = include_bytes!("../../../assets/icons/notion.png");
+        let pixels = image::load_from_memory(bytes).ok()?.to_rgba8();
+        let size = [pixels.width() as usize, pixels.height() as usize];
+        let picture = eframe::egui::ColorImage::from_rgba_unmultiplied(size, &pixels);
+        let options = TextureOptions::LINEAR;
+        let texture = ui.ctx().load_texture("notion", picture, options);
+        ui.data_mut(|d| d.insert_temp(id, texture.clone()));
+        Some(texture)
+    });
+    if let Some(texture) = texture {
+        let area = Rect::from_center_size(centre, vec2(22.0, 22.0));
+        let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        ui.painter()
+            .image(texture.id(), area, whole, Color32::WHITE);
+    }
 }

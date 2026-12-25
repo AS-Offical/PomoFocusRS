@@ -141,6 +141,6 @@ Push a tag like `v0.1.0`. The release workflow builds Windows, macOS (both archi
 
 Source code is [MIT](LICENSE). The bundled fonts (DM Sans, DM Mono and Fraunces) are under the SIL Open Font Licence 1.1, and their licence texts are in `assets/fonts/`.
 
-The alarm sounds in `assets/sounds/` came from the original project and have not had a licence check yet. Confirm you may redistribute them, or swap in your own, before you ship a fork.
+The alarm sounds in `assets/sounds/` came from the original project. The owner has permission to release them; that permission is not covered by the MIT licence, so check it or swap in your own before you ship a fork.
 
 PomoFocusRS is an independent project and is not affiliated with or endorsed by pomofocus.io.

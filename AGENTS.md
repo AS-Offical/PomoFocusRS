@@ -61,7 +61,7 @@ Run fmt, clippy and the tests before proposing a change. CI runs them on Linux, 
   port, Q7 is kept, Q10 (page zoom) is dropped. Each fix needs a unit test and a changelog line so the difference from the
   original stays traceable.
 - Fonts are SIL OFL 1.1 and their licence texts must ship with every build. The alarm sounds in `assets/sounds/` came from the
-  original and have not had a licence check. Do not add new third-party audio without confirming its licence.
+  original; the owner confirmed permission to release them. Do not add new third-party audio without confirming its licence.
 - Writing style for docs and the README: plain language, no em dashes, no filler.
 
 ## Packaging and releasing
